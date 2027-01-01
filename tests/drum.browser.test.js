@@ -1,0 +1,29 @@
+// Drum mode in the real page: keys, two thumbs on a phone, practice, scores, YouTube layout and the bot in real time.
+import assert from 'node:assert/strict';
+import { open } from './lib.js';
+const which = process.argv[2] || 'keys', touch = which === 'portrait' || which === 'landscape', port = { keys: 8581, portrait: 8582, landscape: 8583, bot: 8584 }[which], ok = (m) => console.log('  ok  ' + m);
+const o = await open({ port, touch, size: which === 'landscape' ? { width: 750, height: 342 } : touch ? { width: 390, height: 664 } : { width: 1280, height: 720 } }), { page } = o;
+if (which === 'bot') { // six runs at once, full length, in real time
+  const jobs = [['toccata', 'expert'], ['caprice', 'expert'], ['mountain', 'hard'], ['ode', 'easy'], ['summer', 'expert'], ['sakura', 'medium']], url = o.page.url(), bad = [];
+  await Promise.all(jobs.map(async ([id, d]) => { const c = await o.browser.newContext({ viewport: { width: 480, height: 300 } }), p = await c.newPage(); await p.goto(url); await p.waitForFunction(() => window.FretLab); await p.mouse.click(3, 3);
+    const r = await p.evaluate(async ([id, diff]) => { FretLab.settings.input = 'drum'; const { getSong } = await import('/js/songs/arranger.js'); return new Promise(async (done) => { const g = await FretLab.app.play({ song: getSong(id), diff, auto: true, practice: null }); const f = g.onResults; g.onResults = (r, rec) => { f.call(g, r, rec); done(r); }; }); }, [id, d]); const good = r.accuracy === 1 && r.bigHits === r.bigs; if (!good) bad.push(id); console.log(`  ${good ? 'ok ' : 'BAD'} ${id} ${d}: ${(r.accuracy * 100).toFixed(1)}%, ${r.counts.perfect}/${r.total} perfect, big ${r.bigHits}/${r.bigs}, roll hits ${r.rollHits}`); await c.close(); }));
+  assert.deepEqual(bad, []);
+} else {
+  const id = 'korobeiniki'; await page.click(`.setlist button[data-id=${id}]`); await page.click('.seg button[data-v=drum]'); await page.click('.seg button[data-v=medium]'); assert.match(await page.innerText('.best'), /rolls?/);
+  await page.click('.go'); await page.waitForFunction(() => FretLab.app.game?.state === 'playing');
+  // strokes go in as real key or touch events, timed by the song clock, with human-sized scatter
+  await page.evaluate((touch) => { const g = FretLab.app.game, K = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'], ev = []; let h = 1; const area = document.querySelector('#area').getBoundingClientRect(), D = g.hw.drum; window.N = 0;
+    g.engine.notes.forEach((n, i) => { if (n.t > 26) return; const t = n.t + Math.sin(i * 7.7) * 0.025; h = 1 - h; ev.push([t, n.m - 1, h]); if (n.big) ev.push([t + 0.03, n.m - 1, 1 - h]); }); ev.sort((a, b) => a[0] - b[0]); let k = 0, pid = 20;
+    const fire = (kind, hand) => { if (!touch) { const code = K[kind ? hand * 3 : 1 + hand]; for (const t of ['keydown', 'keyup']) dispatchEvent(new KeyboardEvent(t, { code, bubbles: true, cancelable: true })); return; }
+      const x = area.left + D.x + (hand ? 1 : -1) * D.r * (kind ? 0.85 : 0.3), y = area.top + Math.min(area.height - 8, kind ? Math.max(g.hw.padTop + 8, D.y - D.r * 0.3) : D.y - D.r * 0.1), p = { pointerId: ++pid, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true }; document.elementFromPoint(x, y).dispatchEvent(new PointerEvent('pointerdown', p)); window.dispatchEvent(new PointerEvent('pointerup', p)); };
+    const loop = () => { if (FretLab.app.game !== g) return; if (g.state === 'playing') { const t = g.time(performance.now()); while (k < ev.length && ev[k][0] <= t) { fire(ev[k][1], ev[k][2]); k++; window.N++; } } setTimeout(loop, 2); }; loop(); }, touch);
+  await page.waitForFunction(() => FretLab.app.game.lastT > 9, null, { timeout: 20000 });
+  if (touch) { const fit = await page.evaluate(() => { const g = FretLab.app.game, A = document.querySelector('#area').getBoundingClientRect(), lane = { top: g.hw.y - g.hw.half, bottom: g.hw.y + g.hw.half }; return [...document.querySelectorAll('#hud .plate, #hud .combo, #hud .meter, .starbtn, .pausebtn, .now')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.top - A.top < lane.bottom - 1 && r.bottom - A.top > lane.top + 4; }).map((e) => e.className); }); assert.deepEqual(fit, []); ok('nothing covers the lane'); await page.tap('.pausebtn'); } else await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => FretLab.app.game.state), 'paused'); await page.click('text=Resume'); await page.waitForFunction(() => FretLab.app.game.lastT > 25, null, { timeout: 30000 });
+  const r = await page.evaluate(() => { const e = FretLab.app.game.engine; return { ...e.counts, big: e.bigHits, n: N }; }); assert.equal(r.miss, 0, JSON.stringify(r)); assert.ok(r.perfect + r.great + r.good > 35 && r.big >= 2, JSON.stringify(r)); ok(`${which}: no note missed, pause included (${r.perfect} perfect, ${r.great} great, ${r.good} good, ${r.big} big with both hands)`);
+  await page.evaluate(() => { FretLab.app.game.engine.sp = 1; }); if (touch) await page.tap('.starbtn'); else await page.keyboard.press('Space'); assert.ok(await page.evaluate(() => FretLab.app.game.engine.spOn)); ok('star power');
+  await page.evaluate(() => FretLab.app.game.finish()); await page.waitForSelector('.results'); assert.match(await page.innerText('.results'), /Medium drums[\s\S]*First score/); await page.click('text=Back to songs'); assert.match(await page.innerText('.best'), /longest streak/);
+  await page.click(`.seg button[data-v=tap]`); assert.match(await page.innerText('.best'), /No score yet/); ok('drum scores are kept apart from guitar scores');
+  await page.click('.go'); await page.waitForFunction(() => FretLab.app.game?.state === 'playing'); assert.ok(await page.evaluate(() => FretLab.app.game.mode === 'tap' && !document.querySelector('#play').classList.contains('drum'))); ok('the guitar highway comes back afterwards');
+}
+assert.deepEqual(o.errors, []); await o.close();

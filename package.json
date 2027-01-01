@@ -1,0 +1,8 @@
+{
+  "name": "fret-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A browser rhythm game. No dependencies, no build step.",
+  "scripts": { "start": "node serve.js", "test": "node tests/run-all.js" }
+}
