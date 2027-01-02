@@ -127,9 +127,9 @@ export class Highway {
 
     /* notes: sustains first, then gems from far to near */
     const ns = s.notes, vis = [];
-    for (let i = this.#firstVisible(ns, t - span * 0.16); i < ns.length && ns[i].t < t + span; i++) vis.push(ns[i]);
-    const back = vis.length ? ns.indexOf(vis[0]) : ns.length; // long sustains that began earlier
-    for (let i = back - 1; i >= 0 && i >= back - 3; i--) if (ns[i].d && ns[i].t + ns[i].d > t) vis.unshift(ns[i]);
+    const first = this.#firstVisible(ns, t - span * 0.16);
+    for (let i = first; i < ns.length && ns[i].t < t + span; i++) vis.push(ns[i]);
+    for (let i = first - 1; i >= 0 && i >= first - 64; i--) if (ns[i].d && ns[i].t + ns[i].d > t - span * 0.16) vis.unshift(ns[i]); // bars that began earlier and are still going
     for (const n of vis) {
       if (!n.d) continue;
       const from = n.holding ? t : n.state === 1 ? Math.max(n.held, t - span * 0.16) : n.t, to = Math.min(n.t + n.d, t + span);
