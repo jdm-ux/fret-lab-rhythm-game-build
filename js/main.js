@@ -89,7 +89,7 @@ function menuPad() {
 }
 
 addEventListener('gamepadconnected', () => { app.showPad(); if (!app.game) toast('Controller connected.'); });
-addEventListener('gamepaddisconnected', () => { app.showPad(); if (app.game?.state === 'playing') app.game.pause('The guitar was disconnected'); });
+addEventListener('gamepaddisconnected', (e) => { app.input.pad.unplug(e.gamepad?.index); app.showPad(); if (app.game?.state === 'playing') app.game.pause('The guitar was disconnected'); });
 audio.setVolume(settings.volume);
 
 // The browser only lets sound start after a click or key press.

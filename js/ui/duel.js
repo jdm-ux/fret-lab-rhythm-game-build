@@ -1,5 +1,6 @@
 // Two players on one screen: two highways, two judging engines, one song clock.
 // Phones: sit face to face, the far half is turned around. Computers: share the keyboard.
+import { dropLostFingers } from '../input/touch.js';
 import { h, $, pct, starRow, segmented, toast } from './dom.js';
 import { Engine } from '../core/engine.js';
 import { Bot } from '../core/bot.js';
@@ -43,7 +44,7 @@ export function duelSetup(app, el, { song, launch, back }) {
 
 export class Duel {
   /** @param o {song, diffs, rival, seats, bots:[bool,bool], buffer, app, input, stage, onExit, onResults} */
-  constructor(o) { Object.assign(this, o); this.mode = 'duel'; this.state = 'idle'; this.frames = 0; this.avg = 16; this.area = $('#area'); this.ctl = new AbortController(); }
+  constructor(o) { Object.assign(this, o); this.mode = 'duel'; this.state = 'idle'; this.frames = 0; this.avg = 16; this.area = $('#area'); this.ctl = new AbortController(); this.fingers = new Map(); dropLostFingers(this.fingers, (id, time) => this.fingers.get(id)?.release(id, time), { signal: this.ctl.signal }); }
 
   async start() {
     await audio.init(); audio.crowdOn = settings.crowd;
@@ -74,14 +75,15 @@ export class Duel {
 
   /* each half owns its own fingers, so four hands can play at once */
   #fingers(p) {
-    const own = new Map(), opt = { signal: this.ctl.signal }, send = (a) => this.onInput({ ...a, player: p.i }), busy = (l) => [...own.values()].some((f) => f.lane === l);
+    const own = this.fingers, opt = { signal: this.ctl.signal }, send = (a) => this.onInput({ ...a, player: p.i }), busy = (l) => [...own.values()].some((f) => f.p === p && f.lane === l);
     p.el.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' || e.target.closest('button')) return; const r = p.el.getBoundingClientRect(), x = p.flipped ? r.right - e.clientX : e.clientX - r.left, y = p.flipped ? r.bottom - e.clientY : e.clientY - r.top;
-      if (y < r.height * 0.35) return; e.preventDefault(); const lane = p.hw.laneAt(x), time = eventTime(e); if (busy(lane)) send({ type: 'fret', lane, down: false, time }); own.set(e.pointerId, { lane, y: e.clientY }); send({ type: 'fret', lane, down: true, time });
+      if (y < r.height * 0.35) return; e.preventDefault(); const lane = p.hw.laneAt(x), time = eventTime(e); if (busy(lane)) send({ type: 'fret', lane, down: false, time }); own.set(e.pointerId, { p, lane, y: e.clientY, release }); send({ type: 'fret', lane, down: true, time });
     }, opt);
-    const up = (e) => { const f = own.get(e.pointerId); if (!f) return; own.delete(e.pointerId); const time = eventTime(e); if (!busy(f.lane)) send({ type: 'fret', lane: f.lane, down: false, time }); send({ type: 'whammy', value: 0, time }); };
+    const release = (id, time) => { const f = own.get(id); if (!f) return; own.delete(id); if (!busy(f.lane)) send({ type: 'fret', lane: f.lane, down: false, time }); send({ type: 'whammy', value: 0, time }); };
+    const up = (e) => { if (own.get(e.pointerId)?.p === p) release(e.pointerId, eventTime(e)); };
     addEventListener('pointerup', up, opt); addEventListener('pointercancel', up, opt);
-    addEventListener('pointermove', (e) => { const f = own.get(e.pointerId); if (f) { const d = Math.abs(e.clientY - f.y); send({ type: 'whammy', value: d < 12 ? 0 : Math.min(1, (d - 12) / 60), time: eventTime(e) }); } }, opt);
+    addEventListener('pointermove', (e) => { const f = own.get(e.pointerId); if (f?.p === p) { const d = Math.abs(e.clientY - f.y); send({ type: 'whammy', value: d < 12 ? 0 : Math.min(1, (d - 12) / 60), time: eventTime(e) }); } }, opt);
     p.el.addEventListener('contextmenu', (e) => e.preventDefault(), opt);
   }
 

@@ -1,0 +1,19 @@
+// A lane must never stay lit after the player lets go, even when the browser never reports the release.
+import assert from 'node:assert/strict';
+import { open } from './lib.js';
+const ok = (m) => console.log('  ok  ' + m), o = await open({ port: 8590, touch: true, size: { width: 390, height: 664 } }), { page } = o;
+const held = () => page.evaluate(() => { const g = FretLab.app.game; return [g.engine.held, g.physical]; }), start = async () => { await page.tap('.setlist button >> nth=0'); await page.tap('.go'); await page.waitForFunction(() => FretLab.app.game?.state === 'playing'); };
+// finger down on green, and then silence: no pointerup, no pointercancel
+const lost = () => page.evaluate(() => { const c = document.querySelector('#highway'); c.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 900 + Math.floor(Math.random() * 99), pointerType: 'touch', clientX: 60, clientY: 600, bubbles: true, cancelable: true })); });
+await page.evaluate(() => { FretLab.settings.noteStyle = 'knobs'; }); await start(); await lost(); assert.deepEqual(await held(), [1, 1]);
+await page.touchscreen.tap(60, 600); assert.deepEqual(await held(), [0, 0]); ok('green lost in the count-in: the next tap on green lets it go');
+await lost(); await page.touchscreen.tap(320, 600); assert.deepEqual(await held(), [0, 0]); ok('a tap on any other lane clears it too');
+await lost(); await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; }); assert.deepEqual(await held(), [0, 0]); await page.click('text=Resume'); await page.waitForFunction(() => FretLab.app.game.resumeAt === -Infinity, null, { timeout: 8000 }); assert.deepEqual(await held(), [0, 0]); ok('switching apps while holding: released after resuming');
+await lost(); await page.evaluate(() => FretLab.app.game.quit()); await start(); await page.touchscreen.tap(60, 600); assert.deepEqual(await held(), [0, 0]); ok('nothing carries over into the next song');
+// a real long hold next to a real tap still works
+const cdp = await page.context().newCDPSession(page), t = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts }), A = { x: 60, y: 600, id: 1 }, B = { x: 320, y: 600, id: 2 }; await t('touchStart', [A]); await t('touchStart', [A, B]); assert.equal((await held())[1], 5); await page.evaluate(() => addEventListener('pointerup', (e) => { window.upX = e.clientX; })); await t('touchEnd', [A]); const left = await page.evaluate(() => (window.upX < 195 ? 4 : 1)); /* whichever finger Chrome lifted */ assert.equal((await held())[1], left); await t('touchEnd', []); assert.equal((await held())[1], 0); ok('two real fingers: each lane follows its own finger');
+// keys: released with Alt down, and released after the song has ended
+await page.evaluate(() => { window.k = (type, code, x) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, ...x })); k('keydown', 'KeyA'); }); assert.equal((await held())[1], 1); await page.evaluate(() => k('keyup', 'KeyA', { altKey: true })); assert.equal((await held())[1], 0);
+await page.evaluate(() => { k('keydown', 'KeyA'); FretLab.app.game.quit(); k('keyup', 'KeyA'); }); await start(); await page.evaluate(() => k('keydown', 'KeyA')); assert.equal((await held())[1], 1); await page.evaluate(() => k('keyup', 'KeyA')); assert.equal((await held())[1], 0); ok('keys: a release always counts, and the first press of the next song does too');
+await page.evaluate(() => FretLab.app.game.quit()); await page.click('.seg button[data-v=medium]'); await page.tap('.go'); await page.waitForFunction(() => FretLab.app.game?.state === 'playing'); for (let i = 0; i < 6; i++) await page.touchscreen.tap(60, 600); assert.ok(await page.evaluate(() => FretLab.app.game.engine.rock === 0.6)); ok('tapping along in the count-in costs nothing');
+assert.deepEqual(o.errors, []); await o.close();

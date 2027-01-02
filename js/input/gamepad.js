@@ -35,6 +35,8 @@ export class GuitarReader {
   constructor(send) { this.send = send; this.state = {}; this.wh = 0; this.timer = 0; this.enabled = true; }
   /** Polled every frame, and every 4 ms while playing so strums are not rounded to the frame. */
   fast(on) { clearTimeout(this.timer); if (!on) return; const loop = () => { this.poll(); this.timer = setTimeout(loop, 4); }; loop(); }
+  /** An unplugged guitar lets go of everything. */
+  unplug(index) { const st = this.state[index] || {}; delete this.state[index]; for (let l = 0; l < 5; l++) if (st['fret' + l]) this.send({ type: 'fret', lane: l, down: false, time: performance.now(), pad: true }); }
   poll() {
     if (!this.enabled) return;
     for (const pad of connectedPads()) {

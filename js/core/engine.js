@@ -211,7 +211,7 @@ export class Engine {
     this.on('miss', { note: n });
   }
 
-  #overstrum() { if (this.forgiving) { this.on('stray', {}); return; } this.#break(METER[this.diff][1] * 0.5); this.on('overstrum', {}); }
+  #overstrum() { if (this.forgiving || this.t < (this.notes[0]?.t ?? 0) - this.win.good * 2) /* warming up before the first note is free */ { this.on('stray', {}); return; } this.#break(METER[this.diff][1] * 0.5); this.on('overstrum', {}); }
 
   #break(dRock) {
     const lost = this.streak; this.streak = 0;

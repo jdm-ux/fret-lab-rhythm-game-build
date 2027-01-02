@@ -10,7 +10,7 @@ export class Input {
     this.pad = new GuitarReader((a) => this.#send(a));
     addEventListener('keydown', (e) => this.#key(e, true));
     addEventListener('keyup', (e) => this.#key(e, false));
-    addEventListener('blur', () => this.releaseKeys());
+    addEventListener('blur', () => this.releaseKeys()); document.addEventListener('visibilitychange', () => document.hidden && this.releaseKeys());
   }
   #send(a) { this.handler?.(a); }
   /** Actions bound to a physical key in the current input mode. */
@@ -25,13 +25,13 @@ export class Input {
     return out;
   }
   #key(e, down) {
-    if (!this.handler || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName)) return;
+    if (!down && !this.down.delete(e.code)) return; // a release always counts, even with Alt held or between songs
+    if (down && (!this.handler || e.ctrlKey || e.metaKey || e.altKey)) return;
+    if (down && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName)) return;
     const acts = this.actionsFor(e.code);
     if (!acts.length) return;
     e.preventDefault();
-    if (e.repeat || down === this.down.has(e.code)) return;
-    if (down) this.down.add(e.code); else this.down.delete(e.code);
+    if (down) { if (e.repeat || this.down.has(e.code)) return; this.down.add(e.code); }
     const time = eventTime(e);
     for (const a of acts) {
       const two = /^p([12])(fret|star)(\d?)$/.exec(a);
