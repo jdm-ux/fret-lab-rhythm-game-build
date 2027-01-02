@@ -7,10 +7,11 @@ import { SONG_DATA as FIRST } from './data.js';
 import { MORE_SONGS } from './more.js';
 import { SONGS as FOLK } from './folk.js';
 import { SONGS as JAZZ } from './jazz.js';
+import { SONGS as CLASSICS } from './classics.js';
 
 // The setlist runs from easiest to hardest and is numbered in that order.
 const KIND = { sakura: 'folk', korobeiniki: 'folk', entertainer: 'jazz' }; // the first two files are classical otherwise
-const SONG_DATA = [...[...FIRST, ...MORE_SONGS].map((s) => ({ style: KIND[s.id] || 'classical', ...s })), ...FOLK, ...JAZZ].sort((a, b) => a.level - b.level).map((s, i) => ({ ...s, no: i + 1 }));
+const SONG_DATA = [...[...FIRST, ...MORE_SONGS].map((s) => ({ style: KIND[s.id] || 'classical', ...s })), ...FOLK, ...JAZZ, ...CLASSICS].sort((a, b) => a.level - b.level).map((s, i) => ({ ...s, no: i + 1 }));
 
 export const LEAD_IN = 3; // seconds of count-in before the first note, added as negative time
 

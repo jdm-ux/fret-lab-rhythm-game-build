@@ -1,5 +1,5 @@
 // node tests/run-all.js          everything except the full real-time setlist (about six minutes)
-// node tests/run-all.js --full   also plays all 156 charts in real time (about 40 minutes)
+// node tests/run-all.js --full   also plays all 276 charts in real time (over an hour)
 import { spawn } from 'node:child_process';
 const jobs = [['engine.test.js'], ['analyze.test.js'], ['synth.browser.test.js'], ...['strum', 'tap', 'pause', 'remap'].map((m) => ['keyboard.browser.test.js', m]), ...['buttons', 'hat'].map((m) => ['guitar.browser.test.js', m]), ...['wav', 'mp3', 'ogg'].map((m) => ['audio-import.browser.test.js', m]), ...['flow', 'blocked', 'offline', 'auto', 'file', 'phone'].map((m) => ['youtube.browser.test.js', m]), ['calibration.browser.test.js'], ...['portrait', 'landscape', 'embedded'].map((m) => ['touch.browser.test.js', m]), ...['keys', 'facing', 'side', 'computer'].map((m) => ['duel.browser.test.js', m]), ...['keys', 'portrait', 'landscape', 'bot'].map((m) => ['drum.browser.test.js', m]), ['adaptive-duel.browser.test.js'], ['adaptive.browser.test.js', 'phone'], ['adaptive.browser.test.js', 'desk'], ['adaptive.browser.test.js', 'drums'], ['longbar.browser.test.js'], ['stuck.browser.test.js'], ['offline.browser.test.js']];
 if (process.argv.includes('--full')) jobs.push(['autoplay.browser.test.js', 'all']);

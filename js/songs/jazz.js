@@ -1,4 +1,4 @@
-// Jazz, blues and rags, including five songs from 1931 that became public domain in 2027.
+// Jazz, blues and rags, including six songs from 1931 that became public domain in 2027.
 // Melodies and chords are public domain in the US and were converted from OpenBook (see README).
 // The arrangements, section names, intros and endings are original to Fret Lab.
 // Notation: core/notation.js. Band styles: songs/arranger.js. m is the melody, c the chords.
@@ -273,6 +273,209 @@ const lazy1 = {
     + 'D5:.5 F5 D5 A4 C5 A4:1 C4:.5 | F4:3 .:1',
   c: 'D7 | Adim Daug | G7 | Dm7 G7 | Bb Bdim | F D7 | G7 C7 | F D7 | G7 C7 | F',
 };
+const tiger0 = {
+  m: '.:1 G4:2 G4:1 | G4:2 B4:.5 .:1.5 | .:1 G4:2 G4:1 | G4:2 B4:.5 .:1.5 | '
+    + '.:1 G4:2 G4:1 | G4:2 B4:.5 .:1.5 | .:1 G4:2 G4:1 | G4:2 D4:.5 .:1.5 | '
+    + '.:1 F#4:2 F#4:1 | G4:2 A4:.5 .:1.5 | .:1 F#4:2 F#4:1 | G4:2 A4:.5 .:1.5 | '
+    + '.:1 F#4:2 F#4:1 | G4:2 A4:.5 .:1.5 | G4:1 B3 C4 C#4 | D4:.5 D4 Eb4:1 E4 F#4',
+  c: '- G G G | G | G | G | G | G | D7 | D7 | D7 | D7 | D7 | D7 | D7 | D7 | G | D7',
+};
+const tiger1 = {
+  m: '.:1 G4:2 G4:1 | G4:2 B4:.5 .:1.5 | .:1 G4:2 G4:1 | G4:2 B4:.5 .:1.5 | '
+    + 'G4:4 | ~:1 G4:.5 A4:1 G4:.5 A4:1 | G4:4 | ~:1 .:3 | '
+    + '.:1 Bb4:2 Bb4:1 | Bb4:2 G4:.5 .:1.5 | .:1 B4:2 B4:1 | B4:2 G#4:.5 .:1.5 | '
+    + '.:1 B4 A4 G4 | A4:.5 B4:1 D5:1.5 Bb4:1 | G4:4 | ~:1 .:3',
+  c: 'G | G | G | G | G7 | G7 | C | C | C#dim | C#dim | G | E7 | A7 | D7 D7 D7 Daug | G | G',
+};
+const tiger2 = {
+  m: '.:1 G4:2 G4:1 | G4:2 B4:.5 .:1.5 | .:1 G4:2 G4:1 | G4:2 B4:.5 .:1.5 | '
+    + '.:1 G4:2 G4:1 | G4:2 B4:.5 .:1.5 | .:1 G4:2 G4:1 | G4:2 D4:.5 .:1.5 | '
+    + '.:1 F#4:2 F#4:1 | G4:2 A4:.5 .:1.5 | .:1 F#4:2 F#4:1 | G4:2 A4:.5 .:1.5 | '
+    + '.:1 F#4:2 F#4:1 | G4:2 A4:.5 .:1.5 | G4:1 B3 C4 C#4 | D4:.5 D4 Eb4:1 E4 F#4',
+  c: 'G | G | G | G | G | G | D7 | D7 | D7 | D7 | D7 | D7 | D7 | D7 | G | D7',
+};
+const tiger3 = {
+  m: '.:1 G4:2 G4:1 | G4:2 B4:.5 .:1.5 | .:1 G4:2 G4:1 | G4:2 B4:.5 .:1.5 | '
+    + 'G4:4 | ~:1 G4:.5 A4:1 G4:.5 A4:1 | G4:4 | ~:1 .:3 | '
+    + '.:1 Bb4:2 Bb4:1 | Bb4:2 G4:.5 .:1.5 | .:1 B4:2 B4:1 | B4:2 G#4:.5 .:1.5 | '
+    + '.:1 B4 A4 G4 | A4:.5 B4:1 D5:1.5 Bb4:1',
+  c: 'G | G | G | G | G7 | G7 | C | C | C#dim | C#dim | G | E7 | A7 | D7 D7 D7 Daug',
+};
+const rhythm0 = {
+  m: '.:1 F4:2 G4:.5 . | Bb4:1.5 C5:2.5 | .:1 C5:2 Bb4:.5 . | G4:1.5 F4:2.5 | '
+    + '.:1 F4:2 G4:.5 . | Bb4:1.5 C5:1 Eb5 C5:.5 | D5:1 D5 C5:.5 D5 C5:1 | Bb4:4 | '
+    + '.:1 F4:2 G4:.5 . | Bb4:1.5 C5:2.5 | .:1 C5:2 Bb4:.5 . | G4:1.5 F4:2.5 | '
+    + '.:1 F4:2 G4:.5 . | Bb4:1.5 C5:1 Eb5 C5:.5 | D5:1 D5 C5:.5 D5 C5:1 | Bb4:3 .:1',
+  c: 'Bb Gm7 | Cm7 F7 | Bb C#dim | Cm7 F7 | Bb Bb7 | Eb Ebm | Bb F7 | Bb F7 | Bb Gm7 | Cm7 F7 | Bb C#dim | Cm7 F7 | Bb Bb7 | Eb Ebm | Bb F7 | Bb A7',
+};
+const rhythm1 = {
+  m: '.:1 D5:2 D5:1 | D5:1.5 E5:2.5 | .:1 D5:2 D5:1 | D5:1.5 G4:2.5 | '
+    + '.:1 C5:2 C5:1 | C5:1.5 D5:2.5 | .:1 C5:2 C5:1 | C5:1.5 C5:2.5',
+  c: 'D7 | Am7 D7 | G7 | Dm7 G7 | C7 | Gm7 C7 | Cm7 | F7',
+};
+const rhythm2 = {
+  m: '.:1 F4:2 G4:.5 . | Bb4:1.5 C5:2.5 | .:1 C5:2 Bb4:.5 . | G4:1.5 F4:2.5 | '
+    + '.:1 F4:2 G4:.5 . | Bb4:1.5 C5:1 Eb5 C5:.5 | D5:1 D5 C5:.5 D5 C5:1 | F5:2 .:.5 Eb5:1 B4:.5 | '
+    + 'D5:1 D5 C5:.5 Bb4 C5 Bb4 | ~:4',
+  c: 'Bb Gm7 | Cm7 F7 | Bb C#dim | Cm7 F7 | Bb Bb7 | Eb Ebm7 | Bb G#7 | G7 | C7 F7 | Bb F7',
+};
+const rhythm3 = {
+  m: '.:1 F4:2 G4:.5 . | Bb4:1.5 C5:2.5 | .:1 C5:2 Bb4:.5 . | G4:1.5 F4:2.5 | '
+    + '.:1 F4:2 G4:.5 . | Bb4:1.5 C5:1 Eb5 C5:.5 | D5:1 D5 C5:.5 D5 C5:1 | Bb4:3 .:1 | '
+    + '.:1 D5:2 D5:1 | D5:1.5 E5:2.5 | .:1 D5:2 D5:1 | D5:1.5 G4:2.5 | '
+    + '.:1 C5:2 C5:1 | C5:1.5 D5:2.5 | .:1 C5:2 C5:1 | C5:1.5 C5:2.5',
+  c: 'Bb Gm7 | Cm7 F7 | Bb C#dim | Cm7 F7 | Bb Bb7 | Eb Ebm | Bb F7 | Bb A7 | D7 | Am7 D7 | G7 | Dm7 G7 | C7 | Gm7 C7 | Cm7 | F7',
+};
+const rhythm4 = {
+  m: '.:1 F4:2 G4:.5 . | Bb4:1.5 C5:2.5 | .:1 C5:2 Bb4:.5 . | G4:1.5 F4:2.5 | '
+    + '.:1 F4:2 G4:.5 . | Bb4:1.5 C5:1 Eb5 C5:.5 | D5:1 D5 C5:.5 D5 C5:1 | F5:2 .:.5 Eb5:1 B4:.5 | '
+    + 'D5:1 D5 C5:.5 Bb4 C5 Bb4',
+  c: 'Bb Gm7 | Cm7 F7 | Bb C#dim | Cm7 F7 | Bb Bb7 | Eb Ebm7 | Bb G#7 | G7 | C7 F7',
+};
+const alexander0 = {
+  m: '.:2.5 G#4:.5 A4 G#4 | A4:2 G#4:1 A4:.5 G#4 | A4:3 A4:.5 G#4 | A4:1 G4 E4 C4 | '
+    + 'F4:2 C#5:1 D5:.5 C#5 | D5:2 C#5:1 D5:.5 C#5 | D5:3 D5:.5 C#5 | D5:1 Bb4 F4 Bb4 | '
+    + 'D5:3 A4:.5 Bb4 | C5:.5 C5 D5 A4 C5:1 D5:.5 A4 | C5:.5 C5 D5 A4 C5:1 . | F4:1 A4:.5 C4 F4:1 A4:.5 C4 | '
+    + 'F4:.5 F4 A4 C4 F4:1 . | G4:1 G4:2 A4:1 | B4:1 G4 A4 B4 | C5:4 | '
+    + 'Bb4:.5 A4 G4:1 .:.5 G#4 A4 G#4',
+  c: '- | F | F | C7 | F | Bb | Bb | Bb | Bb | F | F | F | F | C | G7 | C | C7',
+};
+const alexander1 = {
+  m: 'A4:2 G#4:1 A4:.5 G#4 | A4:3 A4:.5 G#4 | A4:1 G4 E4 C4 | F4:2 C#5:1 D5:.5 C#5 | '
+    + 'D5:2 C#5:1 D5:.5 C#5 | D5:3 D5:.5 C#5 | D5:1 Bb4 F4 Bb4 | D5:2 A4:1 Bb4:.5 Bb4 | '
+    + 'C5:1 C5 C5 A4 | G4:1 F4 A4 G4 | F4:2 F5 | D5:1 F5 B4 C5:.5 B4 | '
+    + 'C5:2 B4:1 C5:.5 B4 | C5:2 D5:1 C#5 | D5:1 C5 A4 G4 | F4:2 G#4:1 A4:.5 G#4',
+  c: 'F | F | C7 | F | Bb | Bb | Bb | Bb | F | F7 | Bb | F7 | F | F | C7 | F',
+};
+const alexander2 = {
+  m: 'A4:2 G#4:1 A4:.5 G#4 | A4:3 A4:.5 G#4 | A4:1 G4 E4 C4 | F4:2 C#5:1 D5:.5 C#5 | '
+    + 'D5:2 C#5:1 D5:.5 C#5 | D5:3 D5:.5 C#5 | D5:1 Bb4 F4 Bb4 | D5:3 A4:.5 Bb4 | '
+    + 'C5:.5 C5 D5 A4 C5:1 D5:.5 A4 | C5:.5 C5 D5 A4 C5:1 . | F4:1 A4:.5 C4 F4:1 A4:.5 C4 | F4:.5 F4 A4 C4 F4:1 . | '
+    + 'G4:1 G4:2 A4:1 | B4:1 G4 A4 B4 | C5:4 | Bb4:.5 A4 G4:1 .:.5 G#4 A4 G#4',
+  c: 'F | F | C7 | F | Bb | Bb | Bb | Bb | F | F | F | F | C | G7 | C | C7',
+};
+const alexander3 = {
+  m: 'A4:2 G#4:1 A4:.5 G#4 | A4:3 A4:.5 G#4 | A4:1 G4 E4 C4 | F4:2 C#5:1 D5:.5 C#5 | '
+    + 'D5:2 C#5:1 D5:.5 C#5 | D5:3 D5:.5 C#5 | D5:1 Bb4 F4 Bb4 | D5:2 A4:1 Bb4:.5 Bb4 | '
+    + 'C5:1 C5 C5 A4 | G4:1 F4 A4 G4 | F4:2 F5 | D5:1 F5 B4 C5:.5 B4 | '
+    + 'C5:2 B4:1 C5:.5 B4 | C5:2 D5:1 C#5 | D5:1 C5 A4 G4',
+  c: 'F | F | C7 | F | Bb | Bb | Bb | Bb | F | F7 | Bb | F7 | F | F | C7',
+};
+const singin0 = {
+  m: '.:3 D4:1 | D5:2.5 B4:.5 A4 G4 | E4:3 D4:1 | G4:2.5 G4:.5 A4 B4 | '
+    + 'D5:3 D4:.5 E4 | G4:2.5 A4:.5 B4:1 | D5:2 B4:1 D5 | D5:2.5 B4:.5 A4:1 | '
+    + 'E4:3 D4:1 | D5:2.5 B4:.5 A4:1 | E4:3 D4:1 | D5:2 B4:1.5 A4:.5 | '
+    + 'E4:3 D4:1 | D5:2.5 B4:.5 E4:1 | F#4:2.5 B4:.5 E4:1 | G4:2.5 E4:.5 G4:1 | '
+    + 'E4:3 D4:.5 E4',
+  c: '- | G | G | G | G | G | G G G G#dim | D7 | D7 | D7 | D7 | D7 | D7 | D7 | D7 | G | G',
+};
+const singin1 = {
+  m: 'G4:2.5 A4:.5 B4:1 | D5:3 D4:.5 E4 | G4:2.5 A4:.5 B4:1 | D5:3 D4:1 | '
+    + 'G4:2.5 A4:.5 B4:1 | D5:2 B4:1 D5 | D5:2.5 B4:.5 A4:1 | E4:3 D4:1 | '
+    + 'D5:2 B4:1.5 A4:.5 | E4:3 D4:.5 D4 | D5:2.5 B4:.5 A4:1 | E4:3 D4:1 | '
+    + 'D5:.5 D5:2.5 D4:1 | F#4:.5 F#4:1 B4:1.5 D4:1 | G4:4',
+  c: 'G | G | G | G | G | G G G G#dim | D7 | D7 | D7 | D7 | D7 | D7 | D7 | D7 | G',
+};
+const singin2 = {
+  m: 'D5:2.5 B4:.5 A4 G4 | E4:3 D4:1 | G4:2.5 G4:.5 A4 B4 | D5:3 D4:.5 E4 | '
+    + 'G4:2.5 A4:.5 B4:1 | D5:2 B4:1 D5 | D5:2.5 B4:.5 A4:1 | E4:3 D4:1 | '
+    + 'D5:2.5 B4:.5 A4:1 | E4:3 D4:1 | D5:2 B4:1.5 A4:.5 | E4:3 D4:1 | '
+    + 'D5:2.5 B4:.5 E4:1 | F#4:2.5 B4:.5 E4:1',
+  c: 'G | G | G | G | G | G G G G#dim | D7 | D7 | D7 | D7 | D7 | D7 | D7 | D7',
+};
+const fivefoot0 = {
+  m: 'E4:1 G4 E4 . | E4:1 G#4 E4 .:.5 E4 | E4:1 A4 E4 . | E4:1 A4:.5 E4:1.5 A4:1 | '
+    + 'C5:1 A4 C5 A4 | G4:2 A4 | E4:4 | .:4 | '
+    + 'E4:1 G4 E4 . | E4:1 G#4 E4 . | E4:1 A4 E4 . | E4:1 A4:.5 E4:1.5 A4:1 | '
+    + 'C5:1 A4 C5 A4 | G4:2 E4 | C4:4 | ~:1 E4 Eb4 E4',
+  c: 'C | E7 | A7 | A7 | D7 | G7 | C | Dm7 | C | E7 | A7 | A7 | D7 | G7 | C | C',
+};
+const fivefoot1 = {
+  m: 'B4:1 C5 B4 .:.5 E4 | B4:1 C5 B4 . | B4:1 A4 B4 A4 | ~:3 .:1 | '
+    + 'A4:1 B4 A4 .:.5 D4 | A4:1 B4 A4 . | B4:1 D5 B4 G4 | F4:.5 E4:1 D4:1.5 Eb4:1 | '
+    + 'E4:1 G4 E4 . | E4:1 G#4 E4 . | E4:1 A4 E4 A4 | E4:1 A4:.5 E4:1.5 A4:1 | '
+    + 'C5:1 A4 C5 A4 | G4:2 A4 | C5:4 | ~:2 .',
+  c: 'E7 | E7 | A7 | A7 | D7 | D7 | G7 | G7 | C | E7 | A7 | A7 | D7 | G7 | C | C',
+};
+const fivefoot2 = {
+  m: 'B4:1 C5 B4 .:.5 E4 | B4:1 C5 B4 . | B4:1 A4 B4 A4 | ~:3 .:1 | '
+    + 'A4:1 B4 A4 .:.5 D4 | A4:1 B4 A4 . | B4:1 D5 B4 G4 | F4:.5 E4:1 D4:1.5 Eb4:1 | '
+    + 'E4:1 G4 E4 . | E4:1 G#4 E4 . | E4:1 A4 E4 A4 | E4:1 A4:.5 E4:1.5 A4:1 | '
+    + 'C5:1 A4 C5 A4 | G4:2 A4',
+  c: 'E7 | E7 | A7 | A7 | D7 | D7 | G7 | G7 | C | E7 | A7 | A7 | D7 | G7',
+};
+const muskrat0 = {
+  m: 'G#4:.5 C4 Eb4 G#4:1 C4:.5 Eb4 G#4 | G4:.5 C#4 Eb4 G4:1.5 .:1 | G4:.5 C#4 Eb4 G4:1 C#4:.5 Eb4 G4 | G#4:.5 C4 Eb4 G#4:1.5 .:1 | '
+    + 'G#4:.5 C4 Eb4 G#4:1 C4:.5 Eb4 G#4 | G4:.5 C#4 Eb4 G4:1.5 .:1 | G4:.5 F#4 G4 G#4 G4 F4 Eb4 C#4 | C4:1 Eb4:3 | '
+    + 'G#4:.5 C4 Eb4 G#4:1 C4:.5 Eb4 G#4 | G4:.5 C#4 Eb4 G4:1.5 .:1 | G4:.5 C#4 Eb4 G4:1 C#4:.5 Eb4 G4 | G#4:.5 C4 Eb4 G#4:1.5 .:1 | '
+    + 'F4:.5 A4:1 F4:.5 A4:1.5 F4:.5 | Bb4:1 G#4:.5 F4:1.5 B4:.5 C5 | ~:.5 B4 C5 Bb4 G#4 G#4 G4:1 | G#4:1 .:1.5 Eb4:.5 Eb4 E4',
+  c: 'G# | Eb7 | Eb7 | G# | G# | Cm | G7 | Cm Eb7 Eb7 Eb7 | G# | Eb7 | Eb7 | G# | F7 | Bbm7 Bbm7 Fdim A7 | Bb7 Bb7 Bbm7 Eb7 | G#',
+};
+const muskrat1 = {
+  m: 'F4:1 . F#4 . | G4:1 . C5 . | Bb4:1 G#4 G#4:2 | .:.5 G#4 G4 G#4 Bb4 G#4 G4 F4 | '
+    + 'G#4:1 G4:.5 G4:2.5 | .:1 B4:.5 C5:1 Bb4:.5 G#4 Eb4 | F4:1 Eb4:.5 Eb4:2.5 | .:.5 C5:1 Bb4:.5 G#4 G#4 G4:1 | '
+    + 'F4:1 . F#4 . | G4:1.5 G4:.5 C5 Bb4 Eb5 C5 | Bb4:1 G#4 G#4:2 | .:.5 G#4:1 G#4:.5 G4 G4 F#4:1 | '
+    + 'F4:.5 F4:1 F4:.5 A4 F4 A4:1 | Bb4:1 G#4:.5 F4:2.5 | C5:.5 C5:1 B4:.5 C5 G#4 Bb4:1 | G#4:3 .:1',
+  c: 'Bb7 D | Eb7 | G# | G# Fdim | Bbm7 Eb7 Eb7 Eb7 | Eb7 D7 Eb7 Eb7 | G# | G# | Bb7 D | Eb7 | G# | G#7 G#7 G7 F#7 | F7 | Bbm7 | Bb7 Eb7 | G#',
+};
+const muskrat2 = {
+  m: 'F4:1 . F#4 . | G4:1 . C5 . | Bb4:1 G#4 G#4:2 | .:.5 G#4 G4 G#4 Bb4 G#4 G4 F4 | '
+    + 'G#4:1 G4:.5 G4:2.5 | .:1 B4:.5 C5:1 Bb4:.5 G#4 Eb4 | F4:1 Eb4:.5 Eb4:2.5 | .:.5 C5:1 Bb4:.5 G#4 G#4 G4:1 | '
+    + 'F4:1 . F#4 . | G4:1.5 G4:.5 C5 Bb4 Eb5 C5 | Bb4:1 G#4 G#4:2 | .:.5 G#4:1 G#4:.5 G4 G4 F#4:1 | '
+    + 'F4:.5 F4:1 F4:.5 A4 F4 A4:1 | Bb4:1 G#4:.5 F4:2.5 | C5:.5 C5:1 B4:.5 C5 G#4 Bb4:1',
+  c: 'Bb7 D | Eb7 | G# | G# Fdim | Bbm7 Eb7 Eb7 Eb7 | Eb7 D7 Eb7 Eb7 | G# | G# | Bb7 D | Eb7 | G# | G#7 G#7 G7 F#7 | F7 | Bbm7 | Bb7 Eb7',
+};
+const happydays0 = {
+  m: 'C5:1 C5:.5 C5 C5:1 C5 | C5:1 . G4:2',
+  c: '- | -',
+};
+const happydays1 = {
+  m: 'C4:1 . E4 E4 | E4:1 G4:3 | G4:1 . C5 C5 | C5:1 E5:3 | '
+    + 'E5:1 . C5 C5 | C5:1 G4:3 | G4:1 . E4 E4 | E4:1 E5:2 Eb5:1 | '
+    + 'D5:1 . B4 B4 | B4:1 G4:3 | G4:1 . F4 F4 | F4:1 D5:2 E5:1 | '
+    + 'C5:2 C5 | C5:2 C5 | C5:2 .:1 A4 | G4:1 F4 E4 D4',
+  c: 'C | C | C | C | C | C | C | C C C Cdim | G7 | G7 | G7 | G7 | C | F | C | C',
+};
+const happydays2 = {
+  m: 'C5:3 .:1 | C4:1 . E4 E4 | E4:1 G4:3 | G4:1 . C5 C5 | '
+    + 'C5:1 E5:3 | E5:1 . C5 C5 | C5:1 G4:3 | G4:1 . E4 E4 | '
+    + 'E4:1 E5:2 Eb5:1 | D5:1 . B4 B4 | B4:1 G4:3 | G4:1 . F4 F4 | '
+    + 'F4:1 D5:2 E5:1 | C5:2 C5 | C5:2 C5 | C5:1 . G4:.5 G4 A4:1',
+  c: 'C | C | C | C | C | C | C | C | C C C Cdim | G7 | G7 | G7 | G7 | C | F | C C C F',
+};
+const happydays3 = {
+  m: 'C5:1 . C5:2 | B4:2 E4 | F#4:1 G#4:2 A4:1 | B4:4 | '
+    + 'B4:2 C5 | D5:2 G4 | A4:1 B4:2 C5:1 | D5:4 | '
+    + 'D5:1 F4 E4 D4',
+  c: 'C Am | E | B7 | Cm | Cm | G | D7 | G7 | G7',
+};
+const happydays4 = {
+  m: 'C4:1 . E4 E4 | E4:1 G4:3 | G4:1 . C5 C5 | C5:1 E5:3 | '
+    + 'E5:1 . C5 C5 | C5:1 G4:3 | G4:1 . E4 E4 | E4:1 E5:2 Eb5:1 | '
+    + 'D5:1 . B4 B4 | B4:1 G4:3 | G4:1 . F4 F4 | F4:1 D5:2 E5:1 | '
+    + 'C5:2 C5 | C5:2 C5',
+  c: 'C | C | C | C | C | C | C | C C C Cdim | G7 | G7 | G7 | G7 | C | F',
+};
+const indigo0 = {
+  m: 'C5:2 B4:.5 C5:1 C5:.5 | ~:4 | Eb5:2 B4 | C5:4 | '
+    + 'C5:2 B4:.5 C5:1 C5:.5 | ~:4 | B4:.5 B4:1 A4:1.5 G#4:1 | G4:2 F4:.5 F#4 G4:1',
+  c: 'G# | Bb7 | Bbm7 Ebaug | G# | G# | Bb7 | E7 E7 Bm7 E7 | Eb7',
+};
+const indigo1 = {
+  m: '.:1 G#4 G#4 G4 | .:1 Eb5:1.5 F5:.5 Eb5:1 | C#5:2 C#5:1 C#5 | Bb4:3 B4:1 | '
+    + 'C5:2 B4:.5 C5:1 C5:.5 | ~:4 | Eb5:2 B4 | C5:4',
+  c: 'G# | Ebm7 G#7 | C# | F#7 | G# | Bb7 | Bbm7 Ebaug | G# G# Bbm7 Eb7',
+};
+const indigo2 = {
+  m: '.:1 Eb4:.5 E4 F4:1.5 Eb4:.5 | D4:.5 C5 B4 Bb4:2.5 | C5:.5 Bb4 G#4 F4 G4:1 Bb4 | Eb4:4 | '
+    + '.:1 Eb4:.5 E4 F4:1.5 Eb4:.5 | D4:.5 C5 B4 Bb4:2.5 | C5:.5 B4 C5 B4 C5 B4:1.5 | Bb4:4',
+  c: 'G# | Bb7 | Bbm7 Eb7 | G# G# Bbm7 Eb7 | G# | Bb7 | E7 | Eb7',
+};
+const indigo3 = {
+  m: '.:.5 G#4 Bb4 Eb4 G#4 Bb4:1 Eb4:.5 | G#4:.5 Bb4 Eb4 G#4:2.5 | .:.5 G#4 Bb4 G#4 B4:1.5 G#4:.5 | B4:.5 G#4 Bb4 G#4:1 E4 Eb4:.5 | '
+    + '.:1 Eb4:.5 E4 F4:1.5 Eb4:.5 | D4:.5 C5 B4 Bb4:2.5 | C5:.5 Bb4 G#4 F4 G4:1 Bb4',
+  c: 'Ebm7 | G#7 | C#7 | E7 Eb7 | G# | Bb7 | Bbm7 Eb7',
+};
 
 export const SONGS = [
   {
@@ -387,6 +590,86 @@ export const SONGS = [
       { name: 'Under the Trees', bpm: 112, lead: lazy1.m, chords: lazy1.c, drums: 'swing', gtr: 'stab', bass: 'walk', org: 'hold' },
       { name: 'Rapids', tr: 2, ctr: 2, bpm: 118, lead: lazy0.m, chords: lazy0.c, drums: 'shuffle', gtr: 'stab', bass: 'walk', org: 'stab' },
       { name: 'Up, Up, Up', harm: true, tr: 2, ctr: 2, bpm: [120, 112], lead: lazy1.m, chords: lazy1.c, drums: 'shuffle', gtr: 'open', bass: 'walk', org: 'hold' },
+    ],
+  },
+  {
+    id: 'tiger', style: 'jazz', title: 'Tiger Rag', by: 'Original Dixieland Jass Band', level: 3, bpb: 4, swing: true,
+    blurb: 'Hold that tiger. Hold that note, too.',
+    sections: [
+      { name: 'The Cage', bpm: 216, lead: tiger0.m, chords: tiger0.c, drums: 'brush', gtr: 'none', bass: 'two', org: 'hold' },
+      { name: 'It Growls', bpm: 224, lead: tiger1.m, chords: tiger1.c, drums: 'swing', gtr: 'stab', bass: 'walk', org: 'stab' },
+      { name: 'Loose', harm: true, bpm: 232, lead: tiger2.m, chords: tiger2.c, drums: 'shuffle', gtr: 'stab', bass: 'walk', org: 'stab' },
+      { name: 'Hold That Tiger', harm: true, fills: true, bpm: 236, lead: j(tiger3.m, 'G4:2 B4', 'G4!:4'), chords: j(tiger3.c, 'G D7', 'G'), drums: 'shuffle', gtr: 'open', bass: 'walk', org: 'hold' },
+    ],
+  },
+  {
+    id: 'rhythm', style: 'jazz', title: 'I Got Rhythm', by: 'George Gershwin', level: 5, bpb: 4, swing: true,
+    blurb: 'Every beat lands just after you expect it. Who could ask for anything more?',
+    sections: [
+      { name: 'I Got', bpm: 176, lead: rhythm0.m, chords: rhythm0.c, drums: 'brush', gtr: 'none', bass: 'walk', org: 'hold' },
+      { name: 'Old Man Trouble', bpm: 184, lead: rhythm1.m, chords: rhythm1.c, drums: 'swing', gtr: 'stab', bass: 'walk', org: 'stab' },
+      { name: 'Anything More', bpm: 188, lead: rhythm2.m, chords: rhythm2.c, drums: 'shuffle', gtr: 'stab', bass: 'walk', org: 'hold' },
+      { name: 'Got It Louder', harm: true, bpm: 196, lead: rhythm3.m, chords: rhythm3.c, drums: 'shuffle', gtr: 'open', bass: 'walk', org: 'stab' },
+      { name: 'Who Could Ask', harm: true, bpm: 200, lead: j(rhythm4.m, 'Bb4:2 Bb5!'), chords: j(rhythm4.c, 'Bb'), drums: 'shuffle', gtr: 'open8', bass: 'walk', org: 'hold' },
+    ],
+  },
+  {
+    id: 'alexander', style: 'jazz', title: 'Alexander’s Ragtime Band', by: 'Irving Berlin', level: 5, bpb: 4, swing: true,
+    blurb: 'Come on and hear. Louder than in 1911.',
+    sections: [
+      { name: 'Come On Along', bpm: 176, lead: alexander0.m, chords: alexander0.c, drums: 'brush', gtr: 'none', bass: 'two', org: 'hold' },
+      { name: 'Bugle Call', bpm: 184, lead: alexander1.m, chords: alexander1.c, drums: 'swing', gtr: 'stab', bass: 'two', org: 'stab' },
+      { name: 'Best Band in the Land', bpm: 188, lead: alexander2.m, chords: alexander2.c, drums: 'shuffle', gtr: 'stab', bass: 'walk', org: 'stab' },
+      { name: 'Swanee River in Ragtime', harm: true, bpm: 194, lead: j(alexander3.m, 'F4:2 F5!'), chords: j(alexander3.c, 'F'), drums: 'shuffle', gtr: 'open', bass: 'walk', org: 'hold' },
+    ],
+  },
+  {
+    id: 'singin', style: 'jazz', title: 'Singin’ in the Rain', by: 'Nacio Herb Brown', level: 2, bpb: 4, swing: true,
+    blurb: 'Please keep the actual amplifier dry.',
+    sections: [
+      { name: 'Drizzle', bpm: 160, lead: singin0.m, chords: singin0.c, drums: 'brush', gtr: 'none', bass: 'two', org: 'hold' },
+      { name: 'Lamp Post', fills: true, bpm: 168, lead: j(singin1.m, 'G4:3 D4:1'), chords: j(singin1.c, 'G'), drums: 'swing', gtr: 'stab', bass: 'walk', org: 'stab' },
+      { name: 'Puddles', harm: true, fills: true, tr: 2, ctr: 2, bpm: 176, lead: j(singin2.m, 'G4:2 B4', 'G4!:4'), chords: j(singin2.c, 'G D7', 'G'), drums: 'shuffle', gtr: 'open', bass: 'walk', org: 'hold' },
+    ],
+  },
+  {
+    id: 'fivefoot', style: 'jazz', title: 'Five Foot Two, Eyes of Blue', by: 'Ray Henderson', level: 2, bpb: 4, swing: true,
+    blurb: 'Has anybody seen my guitarist?',
+    sections: [
+      { name: 'Has Anybody Seen', bpm: 176, lead: fivefoot0.m, chords: fivefoot0.c, drums: 'brush', gtr: 'none', bass: 'two', org: 'hold' },
+      { name: 'Turned-Up Nose', bpm: 184, lead: fivefoot1.m, chords: fivefoot1.c, drums: 'swing', gtr: 'stab', bass: 'walk', org: 'stab' },
+      { name: 'Could She Love', harm: true, fills: true, tr: 3, ctr: 3, bpm: 190, lead: fivefoot0.m, chords: fivefoot0.c, drums: 'shuffle', gtr: 'stab', bass: 'walk', org: 'hold' },
+      { name: 'Has Anybody Seen My Gal', harm: true, fills: true, tr: 3, ctr: 3, bpm: 196, lead: j(fivefoot2.m, 'C5:2 G4', 'C5!:4'), chords: j(fivefoot2.c, 'C G7', 'C'), drums: 'shuffle', gtr: 'open', bass: 'walk', org: 'hold' },
+    ],
+  },
+  {
+    id: 'muskrat', style: 'jazz', title: 'Muskrat Ramble', by: 'Kid Ory', level: 7, bpb: 4, swing: true,
+    blurb: 'Small animal, large trombone.',
+    sections: [
+      { name: 'Out of the Burrow', bpm: 188, lead: muskrat0.m, chords: muskrat0.c, drums: 'brush', gtr: 'none', bass: 'two', org: 'hold' },
+      { name: 'Ramble', bpm: 196, lead: muskrat1.m, chords: muskrat1.c, drums: 'swing', gtr: 'stab', bass: 'walk', org: 'stab' },
+      { name: 'Through the Reeds', bpm: 200, lead: muskrat0.m, chords: muskrat0.c, drums: 'shuffle', gtr: 'stab', bass: 'walk', org: 'stab' },
+      { name: 'Ramble On', harm: true, bpm: 204, lead: j(muskrat2.m, 'G#4:2 G#5!'), chords: j(muskrat2.c, 'G#'), drums: 'shuffle', gtr: 'open', bass: 'walk', org: 'hold' },
+    ],
+  },
+  {
+    id: 'happydays', style: 'jazz', title: 'Happy Days Are Here Again', by: 'Milton Ager', level: 1, bpb: 4, swing: true,
+    blurb: 'Aggressively cheerful.',
+    sections: [
+      { name: 'Skies Above', bpm: 184, lead: j(happydays0.m, happydays1.m), chords: j(happydays0.c, happydays1.c), drums: 'brush', gtr: 'none', bass: 'two', org: 'hold' },
+      { name: 'Are Clear Again', bpm: 192, lead: happydays2.m, chords: happydays2.c, drums: 'swing', gtr: 'stab', bass: 'two', org: 'stab' },
+      { name: 'Cares and Troubles', bpm: 192, lead: happydays3.m, chords: happydays3.c, drums: 'half', gtr: 'open', bass: 'walk', org: 'hold' },
+      { name: 'Happy Again', harm: true, bpm: 200, lead: j(happydays4.m, 'C5:2 G4', 'C5!:4'), chords: j(happydays4.c, 'C G7', 'C'), drums: 'shuffle', gtr: 'open', bass: 'walk', org: 'hold' },
+    ],
+  },
+  {
+    id: 'indigo', style: 'new', title: 'Mood Indigo', by: 'Duke Ellington, Barney Bigard & Irving Mills', level: 4, bpb: 4, swing: true,
+    blurb: 'The bluest blue there is. New to the public domain in 2027.',
+    sections: [
+      { name: 'Blue', bpm: 96, lead: indigo0.m, chords: indigo0.c, drums: 'brush', gtr: 'none', bass: 'hold', org: 'hold' },
+      { name: 'Bluer', bpm: 100, lead: indigo1.m, chords: indigo1.c, drums: 'swing', gtr: 'open', bass: 'two', org: 'hold' },
+      { name: 'Since She Said Goodbye', bpm: 104, lead: indigo2.m, chords: indigo2.c, drums: 'swing', gtr: 'stab', bass: 'walk', org: 'stab' },
+      { name: 'Mood Indigo', harm: true, fills: true, bpm: [106, 92], lead: j(indigo3.m, 'G#4:2 Eb5!'), chords: j(indigo3.c, 'G#'), drums: 'shuffle', gtr: 'open', bass: 'walk', org: 'hold' },
     ],
   },
 ];

@@ -24,8 +24,8 @@ function play(song, diff, mode, { rate = 1, fps = 60, jitter = 0 } = {}) {
 }
 
 console.log('Built-in setlist');
-test('39 songs, each 60-120 seconds', () => {
-  assert.equal(SETLIST.length, 39); assert.equal(new Set(SETLIST.map((s) => s.id)).size, 39);
+test('69 songs, each 60-120 seconds', () => {
+  assert.equal(SETLIST.length, 69); assert.equal(new Set(SETLIST.map((s) => s.id)).size, 69);
   for (const s of SETLIST) { const d = getSong(s.id).duration; assert.ok(d >= 60 && d <= 120, `${s.id} ${d}`); }
 });
 test('every chart note is a real lead-guitar note at exactly the same time', () => {
@@ -62,7 +62,7 @@ test('lanes follow the melody (never the opposite way more than 15% of the time)
 });
 
 console.log('Autoplay bot');
-for (const mode of ['strum', 'tap']) test(`100% on all 156 charts, ${mode} mode (at 20, 60 and 144 fps, and at 50% speed)`, () => {
+for (const mode of ['strum', 'tap']) test(`100% on all 276 charts, ${mode} mode (at 20, 60 and 144 fps, and at 50% speed)`, () => {
   for (const s of SETLIST) for (const d of DIFFS) for (const o of [{ fps: 20, jitter: 1 }, { fps: 60 }, { fps: 144 }, { rate: 0.5 }]) {
     const e = play(getSong(s.id), d, mode, o);
     assert.equal(e.accuracy, 1, `${s.id} ${d} ${mode}`); assert.equal(e.counts.perfect, e.total); assert.equal(e.maxStreak, e.total); assert.equal(e.stars, 5);

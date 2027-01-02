@@ -47,7 +47,7 @@ Drum charts are made from each song's own notes, so they work on the setlist, yo
 
 ## Three ways to play
 
-- **Setlist.** 39 public-domain tunes, arranged for this game and synthesized live. Search by name or composer, or filter by kind. The same notes drive the sound and the chart.
+- **Setlist.** 69 public-domain tunes, arranged for this game and synthesized live. Search by name or composer, or filter by kind. The same notes drive the sound and the chart.
 - **My Audio.** Drop in an MP3, WAV or OGG. It is analysed in your browser and never uploaded. Automatic charts are a starting point: fix the BPM, the offset or the notes in the editor, and save the chart as JSON.
 - **YouTube.** Paste a link and choose how to make the chart. The video stays in YouTube's own player next to the highway.
   - *Automatic, from the beat:* tap along for half a minute and Fret Lab writes riffs on that beat for the whole video. It cannot hear the video, because YouTube does not allow extracting the audio, so the notes fit the rhythm and not the exact melody.
@@ -79,7 +79,7 @@ If you add a file to `css/`, `js/`, `fonts/` or `icons/`, add it to the list in 
 These need Node and Playwright; the MP3 and OGG tests also need ffmpeg.
 
     node tests/run-all.js          # about six minutes
-    node tests/run-all.js --full   # also plays all 156 charts in real time
+    node tests/run-all.js --full   # also plays all 276 charts in real time
 
 ## Music and fonts
 
@@ -96,8 +96,8 @@ Six melodies were taken from these [Mutopia Project](https://www.mutopiaproject.
 | The Entertainer | Chris Sawer | CC0 1.0 |
 | Turkish March | Rune Zedeler and Chris Sawer | CC0 1.0 |
 
-The 25 tunes in `js/songs/folk.js` and `js/songs/jazz.js` were converted from melody and chord transcriptions in [OpenBook](https://github.com/veltzer/openbook) by Mark Veltzer and contributors, checked note for note against LilyPond's own reading of those files, and given new arrangements. One wrong note in the Hava Nagila source was corrected.
+The 55 tunes in `js/songs/folk.js`, `js/songs/jazz.js` and `js/songs/classics.js` were converted from melody and chord transcriptions in [OpenBook](https://github.com/veltzer/openbook) by Mark Veltzer and contributors, checked note for note against LilyPond's own reading of those files, and given new arrangements. One wrong note in the Hava Nagila source was corrected, and the chords of Habanera, the Bourrée, God Rest Ye Merry and William Tell (plus a few bars of three others) were written for Fret Lab because the source had none or had them out of line.
 
-**Public domain depends on the country.** In the US, works published in 1931 or earlier are free as of 1 January 2027. *All of Me*, *As Time Goes By*, *Dream a Little Dream of Me*, *Lazy River* and *Minnie the Moocher* are from 1931. Many other countries count 70 years or more from the death of the last writer instead, so these five, and others such as *Puttin' On the Ritz*, *Sweet Georgia Brown*, *St. Louis Blues* and *Cielito Lindo*, may still be protected there. Only the melodies and chords are used: no lyrics and no recordings.
+**Public domain depends on the country.** In the US, works published in 1931 or earlier are free as of 1 January 2027. *All of Me*, *As Time Goes By*, *Dream a Little Dream of Me*, *Lazy River*, *Minnie the Moocher* and *Mood Indigo* are from 1931. Many other countries count 70 years or more from the death of the last writer instead, so these six, and others such as *Puttin' On the Ritz*, *Singin' in the Rain*, *I Got Rhythm*, *Sweet Georgia Brown*, *St. Louis Blues* and *Cielito Lindo*, may still be protected there. Only the melodies and chords are used: no lyrics and no recordings.
 
 Barlow and Barlow Condensed are under the SIL Open Font License; Permanent Marker is under the Apache License 2.0. Both licences are in `fonts/`.

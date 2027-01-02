@@ -4,9 +4,9 @@ import { open } from './lib.js';
 const which = process.argv[2] || 'phone', touch = which === 'phone', ok = (m) => console.log(`  ok  ${which}: ${m}`);
 const o = await open({ port: { phone: 8601, desk: 8602, drums: 8603 }[which], touch, size: touch ? { width: 390, height: 664 } : { width: 1100, height: 700 } }), { page } = o;
 if (which === 'phone') {
-  const shown = () => page.$$eval('.setlist li:not([hidden]) button', (b) => b.map((x) => x.dataset.id)); assert.equal((await shown()).length, 39);
-  await page.tap('.kinds [data-kind=new]'); assert.deepEqual((await shown()).sort(), ['allofme', 'dream', 'lazy', 'minnie', 'timegoes']);
-  await page.tap('.kinds [data-kind=all]'); await page.fill('.find', 'angel vill'); assert.deepEqual(await shown(), ['choclo']); await page.fill('.find', 'zzz'); assert.ok(await page.isVisible('.none')); await page.fill('.find', ''); assert.equal((await shown()).length, 39);
+  const shown = () => page.$$eval('.setlist li:not([hidden]) button', (b) => b.map((x) => x.dataset.id)); assert.equal((await shown()).length, 69);
+  await page.tap('.kinds [data-kind=new]'); assert.deepEqual((await shown()).sort(), ['allofme', 'dream', 'indigo', 'lazy', 'minnie', 'timegoes']);
+  await page.tap('.kinds [data-kind=all]'); await page.fill('.find', 'angel vill'); assert.deepEqual(await shown(), ['choclo']); await page.fill('.find', 'zzz'); assert.ok(await page.isVisible('.none')); await page.fill('.find', ''); assert.equal((await shown()).length, 69);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); ok('search and filters find songs, accents or not');
 }
 await page.click('.setlist button[data-id=turkey]'); if (which === 'drums') await page.click('.seg button[data-v=drum]'); await page.click('.seg button[data-v=adaptive]'); await page.click('text=Autoplay'); await page.click('.go');
