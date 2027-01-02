@@ -2,8 +2,8 @@
 --mark:"Permanent Marker",cursive;--cond:"Barlow Condensed",sans-serif;--text:"Barlow",system-ui,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{color-scheme:dark}body{margin:0;background:#0c0a09;color:var(--cream);font:400 16px/1.45 var(--text);min-height:100vh}
-body.in-game{overflow:hidden}
-#stage{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+body.in-game{overflow:hidden;min-height:0;overscroll-behavior:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}.touch #stage{bottom:auto;height:100lvh}
 .in-menu #stage{filter:brightness(.62) saturate(.9)}
 h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
@@ -24,7 +24,7 @@ nav button:hover{border-color:var(--dim)}nav button[aria-current]{border-color:v
 .paper{background:var(--paper);color:var(--ink);padding:30px 32px 28px;position:relative;box-shadow:0 14px 34px rgba(0,0,0,.55);background-image:linear-gradient(transparent 96%,rgba(80,60,30,.05)),radial-gradient(circle at 80% 90%,rgba(140,100,50,.16),transparent 40%)}
 .paper::before,.paper::after{content:"";position:absolute;top:-13px;width:104px;height:30px;background:#26262a;box-shadow:0 2px 4px rgba(0,0,0,.4);left:-26px;transform:rotate(-34deg)}
 .paper::after{left:auto;right:-26px;transform:rotate(33deg)}
-.cols>.paper{transform:rotate(-.7deg)}
+.cols>.paper>h2:first-child{transform:rotate(-1.6deg);transform-origin:0 100%}
 .paper h2{font:400 32px/1 var(--mark);margin-bottom:8px}
 .setlist{list-style:none;margin:0;padding:0}
 .setlist button{display:grid;width:100%;grid-template-columns:30px 1fr auto;align-items:baseline;text-align:left;background:none;border:0;padding:5px 8px 5px 4px;color:var(--ink);border-radius:3px}

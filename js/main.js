@@ -14,6 +14,7 @@ import { settingsScreen } from './ui/settings.js';
 import { notesScreen } from './ui/notes.js';
 import { Duel, duelSetup, duelResults } from './ui/duel.js';
 import { setupOffline, installButton } from './ui/install.js';
+import { keepSteady } from './ui/steady.js';
 import { attachTouch } from './input/touch.js';
 import { beatAt } from './core/tempo.js';
 
@@ -22,6 +23,7 @@ await Promise.all(['40px "Permanent Marker"', '700 30px "Barlow Condensed"'].map
 
 const TABS = [['setlist', 'Setlist', setlistScreen], ['audio', 'My Audio', audioScreen], ['youtube', 'YouTube', youtubeScreen], ['notes', 'Notes', notesScreen], ['settings', 'Settings', settingsScreen]];
 
+let still = null; // lets the playfield refit once play stops
 export const app = {
   stage: new Stage($('#stage')), highway: new Highway($('#highway')), input: new Input(), game: null, cleanup: null, tab: null,
 
@@ -46,7 +48,7 @@ export const app = {
     if (!audio.running) { toast('Sound is blocked. Click the page once and try again.'); return; }
     this.cleanup?.(); this.cleanup = null; $('#menu').hidden = true; $('#play').hidden = false; $('#play').classList.toggle('yt', o.song.kind === 'youtube'); document.body.className = 'in-game';
     const back = o.back || (() => this.go('setlist', o.song.id));
-    const game = (this.game = new Game({ ...o, stage: this.stage, highway: this.highway, input: this.input, onNoFail: () => setSetting('noFail', true),
+    const game = (this.game = new Game({ ...o, stage: this.stage, highway: this.highway, input: this.input, onStill: () => still?.(), onNoFail: () => setSetting('noFail', true),
       onExit: () => { this.game = null; back(); },
       onResults: (r, rec) => { this.game = null; this.page((el) => resultsScreen(this, el, { r, rec, o, back })); } }));
     await game.start();
@@ -58,11 +60,13 @@ export const app = {
   async duel(o) {
     await audio.init(); if (!audio.running) { toast('Sound is blocked. Click the page once and try again.'); return; }
     this.cleanup?.(); this.cleanup = null; $('#menu').hidden = true; $('#play').hidden = false; $('#play').classList.remove('yt'); document.body.className = 'in-game';
-    const game = (this.game = new Duel({ ...o, app: this, stage: this.stage, input: this.input, onExit: () => { this.game = null; this.duelSetup(o); },
+    const game = (this.game = new Duel({ ...o, app: this, stage: this.stage, input: this.input, onStill: () => still?.(), onExit: () => { this.game = null; this.duelSetup(o); },
       onResults: (r) => { this.game = null; this.page((el) => duelResults(this, el, { r, song: o.song, again: () => this.duel(o), back: o.back })); } }));
     await game.start(); return game;
   },
 };
+
+if (TOUCH) still = keepSteady($('#play'), () => app.game);
 
 // idle backdrop behind the menus
 let lastP = performance.now();

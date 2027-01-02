@@ -154,7 +154,7 @@ export class Duel {
   }
 
   pause(why = '') {
-    if (this.state !== 'playing') return; this.pausedAt = Math.max(this.time(performance.now()), this.resumeAt); this.tr.stop(); this.state = 'paused'; this.tr.setBend(0);
+    if (this.state !== 'playing') return; this.pausedAt = Math.max(this.time(performance.now()), this.resumeAt); this.tr.stop(); this.state = 'paused'; this.onStill?.(); this.resize(); this.tr.setBend(0);
     this.overlay('Paused', why, [['Resume', () => this.resume(), true], ['Restart', () => { this.tr.stop(); this.stage.reset(); this.newRun(); }], ['Quit', () => { this.destroy(); this.onExit(); }]]);
   }
   async resume() {
@@ -168,7 +168,7 @@ export class Duel {
     this.state = 'done'; const r = this.players.map((p) => ({ ...p.engine.summary(), share: shareOf(p.engine), diff: this.diffs[p.i], name: p.computer ? 'Computer' : `Player ${p.i + 1}` }));
     audio.crowd('cheer', 1); this.destroy(); this.onResults(r);
   }
-  destroy() { this.state = 'dead'; cancelAnimationFrame(this.raf); this.tr?.dispose(); this.ctl.abort(); this.input.duel = false; this.input.handler = null; audio.onInterrupted = null; this.root?.remove(); $('#highway').hidden = false; this.hideOverlay(); }
+  destroy() { this.state = 'dead'; this.onStill?.(); cancelAnimationFrame(this.raf); this.tr?.dispose(); this.ctl.abort(); this.input.duel = false; this.input.handler = null; audio.onInterrupted = null; this.root?.remove(); $('#highway').hidden = false; this.hideOverlay(); }
 }
 
 export function duelResults(app, el, { r, song, again, back }) {

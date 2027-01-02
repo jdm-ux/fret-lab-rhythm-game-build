@@ -171,7 +171,7 @@ export class Game {
   pause(why = '') {
     if (this.state !== 'playing') return;
     this.pausedAt = this.time(performance.now()); if (this.resumeAt > this.pausedAt) this.pausedAt = this.resumeAt;
-    this.tr.stop(); this.state = 'paused'; this.tr.setBend?.(0); this.#stalled(false);
+    this.tr.stop(); this.state = 'paused'; this.onStill?.(); this.resize(); this.tr.setBend?.(0); this.#stalled(false);
     this.overlay('Paused', why, [['Resume', () => this.resume(), true], ['Restart', () => this.restart()], ['Quit', () => this.quit()]], this.practice ? null : this.engine.hits ? `${pct(this.engine.hits / Math.max(1, this.engine.hits + this.engine.counts.miss))} so far` : null);
   }
   async resume() {
@@ -197,6 +197,7 @@ export class Game {
   }
   quit() { this.destroy(); this.onExit(); }
   destroy() {
+    this.onStill?.();
     this.state = 'dead'; cancelAnimationFrame(this.raf); this.root.classList.remove('drum'); this.tr?.dispose(); this.input.handler = null; this.input.pad.fast(false); audio.onInterrupted = null;
     document.removeEventListener('visibilitychange', this.onVis); removeEventListener('resize', this.onSize); this.hideOverlay();
   }

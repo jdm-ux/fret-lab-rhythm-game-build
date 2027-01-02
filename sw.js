@@ -10,7 +10,7 @@ const FILES = [
   'js/audio/synth.js', 'js/audio/transport.js', 'js/audio/worker.js', 'js/core/bot.js', 'js/core/chart.js', 'js/core/drum.js', 'js/render/drumlane.js', 'js/core/engine.js',
   'js/core/notation.js', 'js/core/store.js', 'js/core/tempo.js', 'js/input/gamepad.js', 'js/input/input.js', 'js/input/touch.js',
   'js/modes/auto.js', 'js/modes/custom.js', 'js/modes/youtube.js', 'js/render/highway.js', 'js/render/notes.js',
-  'js/render/stage.js', 'js/songs/arranger.js', 'js/songs/data.js', 'js/songs/more.js', 'js/songs/folk.js', 'js/songs/jazz.js', 'js/songs/classics.js', 'js/core/adaptive.js', 'js/ui/dom.js', 'js/ui/duel.js',
+  'js/render/stage.js', 'js/songs/arranger.js', 'js/songs/data.js', 'js/songs/more.js', 'js/songs/folk.js', 'js/songs/jazz.js', 'js/songs/classics.js', 'js/core/adaptive.js', 'js/ui/steady.js', 'js/ui/dom.js', 'js/ui/duel.js',
   'js/ui/editor.js', 'js/ui/install.js', 'js/ui/myaudio.js', 'js/ui/notes.js', 'js/ui/play.js', 'js/ui/settings.js',
   'js/ui/songs.js', 'js/ui/ytstudio.js', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/icon-maskable-512.png',
