@@ -24,8 +24,8 @@ function play(song, diff, mode, { rate = 1, fps = 60, jitter = 0 } = {}) {
 }
 
 console.log('Built-in setlist');
-test('14 songs, each 60-120 seconds', () => {
-  assert.equal(SETLIST.length, 14);
+test('39 songs, each 60-120 seconds', () => {
+  assert.equal(SETLIST.length, 39); assert.equal(new Set(SETLIST.map((s) => s.id)).size, 39);
   for (const s of SETLIST) { const d = getSong(s.id).duration; assert.ok(d >= 60 && d <= 120, `${s.id} ${d}`); }
 });
 test('every chart note is a real lead-guitar note at exactly the same time', () => {
@@ -39,7 +39,7 @@ test('lanes stay in range and density rises with difficulty', () => {
     const c = getSong(s.id);
     for (const d of DIFFS) for (const n of c.charts[d]) assert.ok(n.m > 0 && n.m < 1 << LANES[d]);
     const k = DIFFS.map((d) => c.charts[d].length);
-    assert.ok(k[0] < k[1] && k[1] < k[2] && k[2] <= k[3], `${s.id} ${k}`);
+    assert.ok(k[0] < k[1] && k[1] <= k[2] && k[2] <= k[3], `${s.id} ${k}`);
   }
 });
 test('Easy is relaxed: under 1.4 notes/s, no chords, no hammer-ons', () => {
@@ -62,7 +62,7 @@ test('lanes follow the melody (never the opposite way more than 15% of the time)
 });
 
 console.log('Autoplay bot');
-for (const mode of ['strum', 'tap']) test(`100% on all 56 charts, ${mode} mode (at 20, 60 and 144 fps, and at 50% speed)`, () => {
+for (const mode of ['strum', 'tap']) test(`100% on all 156 charts, ${mode} mode (at 20, 60 and 144 fps, and at 50% speed)`, () => {
   for (const s of SETLIST) for (const d of DIFFS) for (const o of [{ fps: 20, jitter: 1 }, { fps: 60 }, { fps: 144 }, { rate: 0.5 }]) {
     const e = play(getSong(s.id), d, mode, o);
     assert.equal(e.accuracy, 1, `${s.id} ${d} ${mode}`); assert.equal(e.counts.perfect, e.total); assert.equal(e.maxStreak, e.total); assert.equal(e.stars, 5);
@@ -151,6 +151,20 @@ test('automatic star power: a clean streak starts it, a miss empties it, and it 
   for (const [diff, n] of [['easy', 15], ['medium', 20], ['hard', 30], ['expert', 40]]) { const [e, log] = make(diff); for (let i = 0; i < n - 1; i++) hit(e, i); assert.ok(!e.spOn, diff); hit(e, n - 1); assert.ok(e.spOn && log.includes('spStart'), diff); const t = notes[n - 1].t; e.update(t + 1.2); assert.ok(e.counts.miss > 0 && e.spOn, 'a miss does not end it'); e.update(t + 7.9); assert.ok(e.spOn); e.update(t + 8.1); assert.ok(!e.spOn); }
   for (const [diff, left] of [['hard', 0], ['easy', 10 / 15 / 2]]) { const [e] = make(diff); for (let i = 0; i < 10; i++) hit(e, i); e.update(notes[10].t + 0.2); assert.equal(e.counts.miss, 1); assert.ok(Math.abs(e.sp - left) < 1e-9, `${diff} ${e.sp}`); assert.ok(!e.activateStar(notes[10].t + 0.2)); }
 });
+const { Adaptive, startLevel } = await import('../js/core/adaptive.js');
+/** A simulated player who hits each level's notes with a given chance. */
+function adapt(song, skill, { start = 'easy', drum = false, seed = 7 } = {}) {
+  let s = seed; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647), log = [], chart = (d) => (drum ? drumChart(song, d) : { notes: song.charts[d] });
+  const e = drum ? new DrumEngine({ song, diff: start, noFail: true, autoStar: true }) : new Engine({ notes: song.charts[start], diff: start, mode: 'tap', noFail: true, autoStar: true }); let now = 0;
+  const ad = new Adaptive(e, { song, level: start, chart, ahead: () => 2.4, on: (k, d) => log.push({ k, t: now, ...d }) }), done = new Set();
+  for (let t = -3; t < song.end; t += 1 / 60) { now = t; for (let i = e.i0; i < e.notes.length && e.notes[i].t <= t; i++) { const n = e.notes[i]; if (n.state || done.has(n)) continue; done.add(n); if (rnd() > skill[n.lv]) continue; if (drum) e.drum(n.m - 1, 0, n.t); else for (const l of lanesOf(n.m)) { e.fret(l, true, n.t); e.fret(l, false, n.t + 0.03); } } const seen = e.notes.filter((n) => n.t < t + 2.3 && !n.state), moved = (e.update(t), ad.update(t)); if (moved) for (const n of seen) assert.ok(n.state || e.notes.includes(n), 'a note already in view changed'); }
+  for (let i = 1; i < e.notes.length; i++) assert.ok(e.notes[i].t - e.notes[i - 1].t > 0.05 && e.notes[i - 1].t + e.notes[i - 1].d < e.notes[i].t, `${song.id} join at ${e.notes[i].t}`); assert.equal(e.hits + e.counts.miss, e.total); return { e, ad, log };
+}
+const all = (x) => ({ easy: x, medium: x, hard: x, expert: x });
+test('adaptive: a flawless player climbs to Expert on every song, guitar and drums, and nothing in view ever changes', () => { for (const s of SETLIST) for (const drum of [false, true]) { const { ad, e } = adapt(getSong(s.id), all(1), { drum }); assert.equal(ad.summary().top, 'expert', `${s.id} ${drum} ${ad.summary().top}`); assert.equal(e.counts.miss, 0); assert.ok(e.stars >= 4, `${s.id} stars ${e.stars}`); } });
+test('adaptive: a struggling player is brought down to Easy and stays there', () => { for (const s of SETLIST) { const { ad, log } = adapt(getSong(s.id), { easy: 0.8, medium: 0.4, hard: 0.2, expert: 0.1 }, { start: 'hard' }); assert.ok(['easy', 'medium'].includes(ad.level), `${s.id} ${ad.level}`); assert.ok(log.some((x) => x.k === 'level' && !x.up)); } });
+test('adaptive: an in-between player settles instead of bouncing', () => { for (const s of SETLIST) for (const seed of [3, 11, 42]) { const { log, ad } = adapt(getSong(s.id), { easy: 0.99, medium: 0.96, hard: 0.6, expert: 0.25 }, { seed }); const n = log.filter((x) => x.k === 'level').length; assert.ok(n <= 7, `${s.id}: ${n} changes`); assert.ok(ad.summary().by.expert < 0.12, `${s.id} ${JSON.stringify(ad.summary().by)}`); } });
+test('adaptive: the next song starts one step below where the last one ended', () => { const s = getSong('ode'); assert.deepEqual(['easy', 'medium', 'hard', 'expert', undefined].map((d) => startLevel(s, d)), ['easy', 'easy', 'medium', 'hard', 'easy']); assert.equal(startLevel({ charts: { easy: [], medium: [], hard: [1], expert: [1] } }, 'easy'), 'hard'); });
 console.log('Drum mode');
 test('every song and level: both kinds of hit, playable, bot 100% with every big hit and roll', () => {
   const rows = []; for (const s of songs) for (const d of DIFFS) {

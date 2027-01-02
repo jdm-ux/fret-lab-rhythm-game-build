@@ -20,7 +20,7 @@ const DEFAULTS = {
   audioOffset: 0, videoOffset: 0, useReported: true, symbols: false, lefty: false,
   reduced: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   noteStyle: 'blocks', stylePicked: false,
-  diff: 'easy', keys: DEFAULT_KEYS, pads: {},
+  diff: 'easy', adaptLevel: 'easy', keys: DEFAULT_KEYS, pads: {},
 };
 export const settings = { ...DEFAULTS, ...load('settings', {}) };
 settings.keys = { ...DEFAULT_KEYS, ...settings.keys };

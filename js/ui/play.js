@@ -2,9 +2,10 @@
 import { h, $, pct, starRow } from './dom.js';
 import { Engine } from '../core/engine.js';
 import { Bot } from '../core/bot.js';
-import { DrumEngine, DrumBot } from '../core/drum.js';
+import { Adaptive, startLevel } from '../core/adaptive.js';
+import { DrumEngine, DrumBot, drumChart } from '../core/drum.js';
 import { beatAt } from '../core/tempo.js';
-import { settings, spanOf, saveScore, scoreDiff, TOUCH } from '../core/store.js';
+import { settings, setSetting, spanOf, saveScore, scoreDiff, TOUCH } from '../core/store.js';
 import { DIFF_NAMES, LANES } from '../core/chart.js';
 import { audio } from '../audio/engine.js';
 import { SynthTransport, BufferTransport } from '../audio/transport.js';
@@ -50,9 +51,10 @@ export class Game {
   }
 
   newRun() {
-    const E = this.drums ? DrumEngine : Engine;
-    this.engine = new E({ song: this.song, notes: this.song.charts[this.diff], diff: this.diff, mode: this.mode, noFail: settings.noFail || !!this.practice || this.auto, beatLen: this.beatLen, autoStar: settings.autoStar, rate: this.rate, from: this.from, to: this.to, on: (k, d) => this.onEvent(k, d) });
-    this.bot = !this.auto ? null : this.drums ? new DrumBot(this.engine, this.beatLen) : new Bot(this.engine.notes, this.mode);
+    const E = this.drums ? DrumEngine : Engine, adapt = this.diff === 'adaptive', level = adapt ? startLevel(this.song, settings.adaptLevel) : this.diff;
+    this.engine = new E({ song: this.song, notes: this.song.charts[level], diff: level, mode: this.mode, noFail: adapt || settings.noFail || !!this.practice || this.auto, beatLen: this.beatLen, autoStar: settings.autoStar, rate: this.rate, from: this.from, to: this.to, on: (k, d) => this.onEvent(k, d) });
+    this.makeBot = () => (this.drums ? new DrumBot(this.engine, this.beatLen) : new Bot(this.engine.notes, this.mode)); this.bot = this.auto ? this.makeBot() : null;
+    this.adapt = !adapt ? null : new Adaptive(this.engine, { song: this.song, level, to: this.to, ahead: () => spanOf(settings.noteSpeed) * this.rate * 1.05 + 0.1, chart: (d) => (this.drums ? drumChart(this.song, d) : { notes: this.song.charts[d] }), on: (k, d) => this.onAdapt(k, d) }); this.showLevel(level);
     this.resumeAt = -Infinity; this.muteUntil = -Infinity; this.level = 0; this.dropAt = 0; this.stage.setLevel(0);
     const n = this.engine.total; this.need = [Math.min(30, Math.max(8, Math.round(n * 0.12))), Math.min(80, Math.max(20, Math.round(n * 0.3)))];
     const from = this.practice ? Math.max(-COUNT_IN, this.practice.from - 2 * this.rate) : -COUNT_IN;
@@ -122,7 +124,7 @@ export class Game {
       if (!this.tr.stalled && this.resumeAt === -Infinity) {
         if (this.bot) { this.bot.advance(t, (x) => this.act(x.a || { type: x.type === 'strum' ? 'strum' : 'fret', lane: x.lane, down: x.type === 'down' }, x.t)); if (e.sp >= 0.5 && e.nextNote) e.activateStar(t); }
         e.whammy = this.whammy = this.bot ? (e.sustains.length ? 0.5 + 0.5 * Math.sin(t * 12) : 0) : this.whammy;
-        e.update(t);
+        e.update(t); if (this.adapt?.update(t) && this.bot) { this.bot = this.makeBot(); this.bot.seek(t); }
       }
       if (this.muteUntil > -Infinity && t > this.muteUntil) { this.muteUntil = -Infinity; this.tr.setMute(false); }
       const bendNow = e.sustains.length ? this.whammy : 0; if (bendNow !== this.bend) { this.bend = bendNow; this.tr.setBend(bendNow); }
@@ -146,7 +148,9 @@ export class Game {
     if (want > this.level) { this.level = want; this.stage.setLevel(want); this.dropAt = 0; audio.crowd('cheer', want === 2 ? 1 : 0.7); this.#flashVenue(VENUES[want]); }
     else if (want < this.level) { this.dropAt ||= now + 3500; if (now > this.dropAt) { this.level--; this.stage.setLevel(this.level); this.dropAt = 0; } } else this.dropAt = 0;
   }
-  #flashVenue(name) { const v = this.el.venue; v.textContent = name; v.classList.remove('on'); void v.offsetWidth; v.classList.add('on'); }
+  onAdapt(kind, { level, up }) { if (kind === 'plan') this.#flashVenue(`${up ? 'Stepping up to' : 'Easing back to'} ${DIFF_NAMES[level]}`, true); else { this.showLevel(level); if (up) audio.crowd('cheer', 0.5); } }
+  showLevel(level) { if (this.adapt) this.el.level.textContent = `${DIFF_NAMES[level]}, adaptive`; }
+  #flashVenue(name, small = false) { this.el.venue.classList.toggle('small', small);  const v = this.el.venue; v.textContent = name; v.classList.remove('on'); void v.offsetWidth; v.classList.add('on'); }
 
   #stalled(on) {
     if (on === this.wasStalled) return; this.wasStalled = on; const b = this.el.wait;
@@ -185,7 +189,8 @@ export class Game {
     this.overlay('Show over', `You made it ${done}% of the way.`, [['Try again', () => this.restart(), true], ['Try again with no-fail on', () => { settings.noFail = true; this.onNoFail?.(); this.restart(); }], ['Quit', () => this.quit()]]);
   }
   finish() {
-    this.state = 'done'; const r = { ...this.engine.summary(), mode: this.mode }; let rec = null;
+    this.state = 'done'; const r = { ...this.engine.summary(), mode: this.mode, adapt: this.adapt?.summary() }; let rec = null;
+    if (r.adapt && !this.auto && !this.practice) setSetting('adaptLevel', r.adapt.last);
     if (!this.auto && !this.practice && r.total) rec = saveScore(this.song.id, scoreDiff(this.diff), r);
     audio.crowd('cheer', 0.4 + r.accuracy * 0.6);
     this.destroy(); this.onResults(r, rec);
@@ -206,7 +211,7 @@ export class Game {
     const s = this.song, starKey = settings.keys[{ tap: 'tapStar', drum: 'drumStar' }[this.mode] || 'star'][0], E = (this.el = {});
     const k = (n, el) => (E[n] = el);
     $('#hud').replaceChildren(
-      h('div.top', {}, h('div.prog', {}, k('prog', h('i'))), h('div.now', {}, h('b', {}, s.title), h('span', {}, [s.by, DIFF_NAMES[this.diff], this.drums && 'Drums', this.auto && 'Autoplay', this.rate !== 1 && `${Math.round(this.rate * 100)}% speed`].filter(Boolean).join(' · ')), s.credit && h('span.credit', {}, s.credit)), k('section', h('div.section')), k('loop', h('div.loop'))),
+      h('div.top', {}, h('div.prog', {}, k('prog', h('i'))), h('div.now', {}, h('b', {}, s.title), h('span', {}, [k('level', h('i', {}, DIFF_NAMES[this.diff])), s.by, this.drums && 'Drums', this.auto && 'Autoplay', this.rate !== 1 && `${Math.round(this.rate * 100)}% speed`].filter(Boolean).flatMap((x, i) => (i ? [' · ', x] : [x]))), s.credit && h('span.credit', {}, s.credit)), k('section', h('div.section')), k('loop', h('div.loop'))),
       h('div.left', {}, h('div.plate', {}, h('label', {}, 'Score'), k('score', h('output', {}, '0')), k('stars', starRow(0))), h('div.combo', {}, k('mult', h('b', {}, '1×')), h('div', {}, k('dots', h('div.dots', {}, Array.from({ length: 10 }, () => h('i')))), k('streak', h('span', {}, '0 streak'))))),
       h('div.right', {}, h('div.meter', { role: 'img', 'aria-label': 'Rock meter' }, h('div.scale'), k('needle', h('div.needle')), h('span', {}, 'ROCK')), k('sp', h('div.tube', {}, k('spFill', h('i')), !settings.autoStar && h('em')) ), k('spHint', h('div.sphint', {}, settings.autoStar ? 'Star power!' : `${keyName(starKey)} or tilt: star power`))),
       ...(TOUCH ? [

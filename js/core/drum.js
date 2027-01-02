@@ -37,6 +37,7 @@ export class DrumEngine extends Engine {
     const c = drumChart(song, o.diff); super({ ...o, from, to, notes: c.notes, mode: 'tap' });
     this.rolls = c.rolls.filter((r) => r.t >= from - 1e-3 && r.t < to); this.rollHits = 0; this.bigHits = 0; this.big = null;
   }
+  swapFrom(at, fresh, rolls = []) { super.swapFrom(at, fresh); this.rolls = [...this.rolls.filter((r) => r.t < at).map((r) => { r.end = Math.min(r.end, at - 0.3); return r; }).filter((r) => r.end - r.t > 0.2), ...rolls.filter((r) => r.t >= at).map((r) => ({ ...r, hits: 0 }))]; }
   get roll() { return this.rolls.find((r) => this.t >= r.t && this.t <= r.end); }
 
   /** One stroke: kind is CENTER or RIM, hand 0 or 1. */
@@ -67,4 +68,5 @@ export class DrumBot {
     this.ev.sort((a, b) => a.t - b.t);
   }
   advance(t, send) { while (this.i < this.ev.length && this.ev[this.i].t <= t) send(this.ev[this.i++]); }
+  seek(t) { this.i = this.ev.findIndex((e) => e.t > t); if (this.i < 0) this.i = this.ev.length; }
 }

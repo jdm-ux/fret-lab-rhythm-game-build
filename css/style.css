@@ -26,9 +26,9 @@ nav button:hover{border-color:var(--dim)}nav button[aria-current]{border-color:v
 .paper::after{left:auto;right:-26px;transform:rotate(33deg)}
 .cols>.paper{transform:rotate(-.7deg)}
 .paper h2{font:400 32px/1 var(--mark);margin-bottom:8px}
-.setlist{list-style:none;counter-reset:n;margin:0;padding:0}
+.setlist{list-style:none;margin:0;padding:0}
 .setlist button{display:grid;width:100%;grid-template-columns:30px 1fr auto;align-items:baseline;text-align:left;background:none;border:0;padding:5px 8px 5px 4px;color:var(--ink);border-radius:3px}
-.setlist button::before{counter-increment:n;content:counter(n);font:400 20px var(--mark);color:var(--ink2)}
+.setlist button::before{content:attr(data-no);font:400 20px var(--mark);color:var(--ink2)}
 .setlist .t{font:400 20px/1.1 var(--mark)}.setlist em{font:600 14px var(--cond);color:var(--red);padding-left:8px;white-space:nowrap}
 .setlist small{grid-column:2/4;font-size:14px;color:var(--ink2);display:flex;gap:10px;align-items:center}
 .setlist button:hover{background:rgba(120,90,40,.12)}
@@ -199,3 +199,13 @@ progress{width:100%;height:12px;accent-color:var(--gold)}.err{background:#4b1a12
 #play{top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);right:env(safe-area-inset-right)}.touch #play{height:auto}
 
 .source{font-size:14px}.source a{color:inherit}
+
+/* adaptive difficulty */
+.seg:has([data-v=adaptive]){flex-wrap:wrap}.seg [data-v=adaptive]{flex:1 0 100%}.seg [hidden]{display:none}
+.venue.small{font-size:38px}.touch .venue.small{font-size:30px}.now i{font-style:normal}
+.reach{margin:0;font:600 22px var(--cond)}.reach small{display:block;font-size:16px;font-weight:500;color:var(--ink2)}
+
+/* find a song */
+.find{width:100%;box-sizing:border-box;font:500 18px var(--cond);padding:9px 12px;border:2px solid #b9a57e;border-radius:6px;background:#fffaf0;color:var(--ink)}.find::placeholder{color:#75664b}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.kinds button{border:2px solid #b9a57e;background:none;color:var(--ink);border-radius:99px;padding:4px 12px;font:600 16px var(--cond)}.kinds button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.touch .kinds button{min-height:40px;padding:6px 14px}.touch .find{min-height:46px}

@@ -31,6 +31,10 @@ Opening `index.html` directly will not work: browsers block JavaScript modules a
 
 Esc pauses. Notes with a white centre are hammer-ons: after a hit, press the fret without strumming.
 
+## Adaptive difficulty
+
+Choose **Adaptive** beside Easy, Medium, Hard and Expert, and the song follows you. A clean streak (12 notes on Easy, 18 on Medium, 30 on Hard) moves you up a level; 5 misses within 12 notes move you down. Changes arrive at a bar line beyond the end of the highway, so notes you can already see never change. You can't fail. After a step down it takes a longer streak to go back up, and the next song starts one level below where you finished. It works with guitar, drums, your own audio, YouTube charts and two players, and keeps its own high scores.
+
 ## Phones and note designs
 
 On a touch screen the lanes become pads: tap as a note lands, hold for long notes, slide that finger up or down to bend, and watch the star fill up. The **Notes** tab has four note designs: Blocks, Knobs, Shapes and Neon.
@@ -43,7 +47,7 @@ Drum charts are made from each song's own notes, so they work on the setlist, yo
 
 ## Three ways to play
 
-- **Setlist.** Fourteen public-domain tunes, arranged for this game and synthesized live. The same notes drive the sound and the chart.
+- **Setlist.** 39 public-domain tunes, arranged for this game and synthesized live. Search by name or composer, or filter by kind. The same notes drive the sound and the chart.
 - **My Audio.** Drop in an MP3, WAV or OGG. It is analysed in your browser and never uploaded. Automatic charts are a starting point: fix the BPM, the offset or the notes in the editor, and save the chart as JSON.
 - **YouTube.** Paste a link and choose how to make the chart. The video stays in YouTube's own player next to the highway.
   - *Automatic, from the beat:* tap along for half a minute and Fret Lab writes riffs on that beat for the whole video. It cannot hear the video, because YouTube does not allow extracting the audio, so the notes fit the rhythm and not the exact melody.
@@ -74,12 +78,12 @@ If you add a file to `css/`, `js/`, `fonts/` or `icons/`, add it to the list in 
 
 These need Node and Playwright; the MP3 and OGG tests also need ffmpeg.
 
-    node tests/run-all.js          # about four minutes
-    node tests/run-all.js --full   # also plays all 56 charts in real time
+    node tests/run-all.js          # about six minutes
+    node tests/run-all.js --full   # also plays all 156 charts in real time
 
 ## Music and fonts
 
-The fourteen compositions are in the public domain, and these arrangements were written for Fret Lab. The Toccata, Summer, Mountain King, Ode to Joy and the Romanian dances were checked against public-domain scores from the Mutopia Project, and Hungarian Dance No. 5 against a public transcription. Sakura Sakura and Korobeiniki are the traditional folk melodies, written down from memory.
+The compositions are in the public domain in the United States, and these arrangements were written for Fret Lab. The Toccata, Summer, Mountain King, Ode to Joy and the Romanian dances were checked against public-domain scores from the Mutopia Project, and Hungarian Dance No. 5 against a public transcription. Sakura Sakura and Korobeiniki are the traditional folk melodies, written down from memory.
 
 Six melodies were taken from these [Mutopia Project](https://www.mutopiaproject.org) scores, then shortened, transposed or simplified and given new backing parts:
 
@@ -91,5 +95,9 @@ Six melodies were taken from these [Mutopia Project](https://www.mutopiaproject.
 | Für Elise | Stelios Samelis | CC0 1.0 |
 | The Entertainer | Chris Sawer | CC0 1.0 |
 | Turkish March | Rune Zedeler and Chris Sawer | CC0 1.0 |
+
+The 25 tunes in `js/songs/folk.js` and `js/songs/jazz.js` were converted from melody and chord transcriptions in [OpenBook](https://github.com/veltzer/openbook) by Mark Veltzer and contributors, checked note for note against LilyPond's own reading of those files, and given new arrangements. One wrong note in the Hava Nagila source was corrected.
+
+**Public domain depends on the country.** In the US, works published in 1931 or earlier are free as of 1 January 2027. *All of Me*, *As Time Goes By*, *Dream a Little Dream of Me*, *Lazy River* and *Minnie the Moocher* are from 1931. Many other countries count 70 years or more from the death of the last writer instead, so these five, and others such as *Puttin' On the Ritz*, *Sweet Georgia Brown*, *St. Louis Blues* and *Cielito Lindo*, may still be protected there. Only the melodies and chords are used: no lyrics and no recordings.
 
 Barlow and Barlow Condensed are under the SIL Open Font License; Permanent Marker is under the Apache License 2.0. Both licences are in `fonts/`.

@@ -30,22 +30,36 @@ export class Engine {
    */
   constructor({ notes, diff, mode = 'strum', noFail = false, beatLen = () => 0.5, rate = 1, from = -Infinity, to = Infinity, autoStar = false, on = () => {} }) {
     this.notes = notes.filter((n) => n.t >= from - 1e-3 && n.t < to - 1e-3).map((n) => ({ ...n, state: 0, got: 0, dt: 0, held: 0 }));
-    this.diff = diff; this.mode = mode; this.beatLen = beatLen; this.on = on;
+    this.mode = mode; this.beatLen = beatLen; this.on = on; this.rate = rate; this.wantStar = autoStar;
     this.canFail = !noFail && diff !== 'easy';
-    this.forgiving = diff === 'easy'; // stray strums and presses cost nothing
-    const w = WINDOWS[diff];
-    this.win = { perfect: w.perfect * rate, great: w.great * rate, good: w.good * rate };
-    this.rate = rate;
+    this.setDiff(diff);
     this.i0 = 0; this.t = -Infinity;
     this.held = 0; this.lastFret = -9; this.lastHit = -9; this.pending = null; this.absorb = null;
     this.sustains = [];
     this.score = 0; this.streak = 0; this.maxStreak = 0;
     this.counts = { perfect: 0, great: 0, good: 0, miss: 0 };
     this.rock = 0.6; this.sp = 0; this.spOn = false; this.whammy = 0;
-    this.autoStar = autoStar ? Math.max(8, Math.min(AUTO_STREAK[diff], Math.round(this.notes.length * 0.3))) : 0;
     this.failed = false; this.deltas = [];
+    this.swaps = 0; this.#tally();
+  }
+
+  /** Timing windows and streak goals for a level. */
+  setDiff(diff) {
+    this.diff = diff; this.forgiving = diff === 'easy'; // stray strums and presses cost nothing
+    const w = WINDOWS[diff], rate = this.rate; this.win = { perfect: w.perfect * rate, great: w.great * rate, good: w.good * rate };
+    this.autoStar = this.wantStar ? Math.max(8, Math.min(AUTO_STREAK[diff], Math.round(this.notes.length * 0.3))) : 0;
+  }
+  /** Adaptive difficulty: replace every note from song time `at` on. */
+  swapFrom(at, fresh) {
+    const keep = this.notes.filter((n) => n.t < at - 1e-3 || n.state), prev = keep.at(-1), id = 1000 * ++this.swaps;
+    const add = fresh.filter((n) => !prev || n.t > prev.t + 0.12).map((n, i) => ({ ...n, h: i ? n.h : 0, sp: n.sp >= 0 ? n.sp + id : -1, state: 0, got: 0, dt: 0, held: 0 }));
+    if (prev && add[0] && prev.t + prev.d > add[0].t - 0.1) { prev.d = Math.max(0, add[0].t - 0.1 - prev.t); for (const s of this.sustains) if (s.n === prev) s.end = prev.t + prev.d; }
+    this.notes = [...keep, ...add]; this.i0 = this.notes.findIndex((n) => !n.state); if (this.i0 < 0) this.i0 = this.notes.length;
+    this.#tally();
+  }
+  #tally() {
     this.phrase = new Map();
-    for (const n of this.notes) if (n.sp >= 0) this.phrase.set(n.sp, { left: (this.phrase.get(n.sp)?.left || 0) + 1, ok: true });
+    for (const n of this.notes) if (n.sp >= 0) { const p = this.phrase.get(n.sp) || { left: 0, ok: true }; if (!n.state) p.left++; else if (n.state === 2) p.ok = false; this.phrase.set(n.sp, p); }
     this.maxScore = this.#maxScore();
   }
 

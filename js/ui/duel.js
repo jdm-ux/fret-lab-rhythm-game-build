@@ -2,6 +2,7 @@
 // Phones: sit face to face, the far half is turned around. Computers: share the keyboard.
 import { dropLostFingers } from '../input/touch.js';
 import { h, $, pct, starRow, segmented, toast } from './dom.js';
+import { Adaptive, startLevel } from '../core/adaptive.js';
 import { Engine } from '../core/engine.js';
 import { Bot } from '../core/bot.js';
 import { beatAt } from '../core/tempo.js';
@@ -24,19 +25,19 @@ function rivalNotes(notes, diff) { return notes.filter(() => Math.random() < SKI
 export const shareOf = (e) => (e.maxScore ? e.score / e.maxScore : 0);
 
 export function duelSetup(app, el, { song, launch, back }) {
-  const has = (d) => song.charts[d]?.length > 0; for (const p of [0, 1]) if (!has(last.diff[p])) last.diff[p] = DIFFS.find(has);
+  const has = (d) => d === 'adaptive' || song.charts[d]?.length > 0; for (const p of [0, 1]) if (!has(last.diff[p])) last.diff[p] = DIFFS.find(has);
   const how = h('div.keys'), seats = h('div'), seatOf = ['Player 1', 'Player 2'];
   const info = () => {
     const k = settings.keys, caps = (p) => [...Array(LANES[last.diff[p]])].map((_, l) => h('kbd', {}, keyName(k[`p${p + 1}fret${l}`][0])));
     how.replaceChildren(...(TOUCH ? [h('p', {}, last.rival === 'computer' ? 'Tap your pads as notes reach the line.' : 'Each of you taps the pads on your own half.')]
       : [0, 1].filter((p) => !p || last.rival === 'human').map((p) => h('p', {}, h('b', {}, `${seatOf[p]}: `), caps(p), !settings.autoStar && [' star power ', h('kbd', {}, keyName(k[`p${p + 1}star`][0]))]))));
-    seats.hidden = !TOUCH || last.rival !== 'human'; second.firstChild.textContent = last.rival === 'human' ? 'Player 2' : 'Computer';
+    seats.hidden = !TOUCH || last.rival !== 'human'; second.firstChild.textContent = last.rival === 'human' ? 'Player 2' : 'Computer'; const a = second.querySelector('[data-v=adaptive]'); a.hidden = last.rival !== 'human';
   };
-  const pickDiff = (p) => h('div.f', {}, h('span', {}, seatOf[p]), segmented(DIFFS.filter(has).map((d) => [d, DIFF_NAMES[d]]), last.diff[p], (v) => { last.diff[p] = v; info(); }, `${seatOf[p]} difficulty`)), second = pickDiff(1);
+  const pickDiff = (p) => h('div.f', {}, h('span', {}, seatOf[p]), segmented([...DIFFS, 'adaptive'].filter(has).map((d) => [d, DIFF_NAMES[d]]), last.diff[p], (v) => { last.diff[p] = v; info(); }, `${seatOf[p]} difficulty`)), second = pickDiff(1);
   seats.append(h('div.f', {}, 'Where you sit', segmented([['facing', 'Face to face'], ['same', 'Same side']], last.seats, (v) => (last.seats = v), 'Where you sit')));
   const go = h('button.btn.main.go', { onclick: async () => { go.disabled = true; try { await launch({ diffs: [...last.diff], rival: last.rival, seats: TOUCH && last.rival === 'human' ? last.seats : 'same' }); } catch (e) { console.error(e); toast(e.message); } finally { go.disabled = false; } } }, 'Start the duel');
   el.append(h('section.panel.duelset', {}, h('div.ttl', {}, h('h2', {}, 'Two players'), h('p', {}, `${song.title}${song.by ? ` · ${song.by}` : ''}`)),
-    segmented([['human', 'Two people'], ['computer', 'Me against the computer']], last.rival, (v) => { last.rival = v; info(); }, 'Opponent'), pickDiff(0), second, seats, how,
+    segmented([['human', 'Two people'], ['computer', 'Me against the computer']], last.rival, (v) => { last.rival = v; if (v === 'computer' && last.diff[1] === 'adaptive') second.querySelector('button').click(); info(); }, 'Opponent'), pickDiff(0), second, seats, how,
     h('p.dim', {}, 'Nobody can fail. Each of you can pick a different difficulty: whoever gets closer to their chart’s top score wins.', !TOUCH && ' You can change the keys in Settings. Some keyboards drop keys when many are held, so a second keyboard helps.'),
     h('div.acts', {}, go, h('button.btn', { 'data-back': true, onclick: back }, 'Back to songs'))));
   info(); go.focus({ preventScroll: true });
@@ -65,7 +66,7 @@ export class Duel {
     const computer = i === 1 && this.rival === 'computer', cv = h('canvas'), hw = new Highway(cv), E = {}, k = (n, el) => (E[n] = el), facing = i === 1 && this.seats === 'facing';
     const star = () => this.onInput({ type: 'star', player: i, time: performance.now() });
     const el = h('section.half', { class: `p${i + 1}${facing ? ' flip' : ''}`, 'aria-label': computer ? 'Computer' : `Player ${i + 1}` }, cv,
-      h('div.tag', {}, h('b', {}, computer ? 'Computer' : `Player ${i + 1}`), h('span', {}, DIFF_NAMES[this.diffs[i]])),
+      h('div.tag', {}, h('b', {}, computer ? 'Computer' : `Player ${i + 1}`), k('level', h('span', {}, DIFF_NAMES[this.diffs[i]]))),
       h('div.tally', {}, k('score', h('output', {}, '0')), h('div', {}, k('mult', h('b', {}, '1×')), k('streak', h('span', {}, '0')))),
       !computer && k('star', settings.autoStar ? h('div.starbtn.gauge', { role: 'img', 'aria-label': 'Star power gauge' }, h('i')) : h('button.starbtn', { 'aria-label': `Player ${i + 1} star power`, onpointerdown: (e) => { e.preventDefault(); e.stopPropagation(); star(); } }, h('i'))));
     hw.setLanes(LANES[this.diffs[i]]); hw.configure({ reduced: settings.reduced, symbols: settings.symbols, lefty: settings.lefty, style: settings.noteStyle, layout: TOUCH && !computer ? 'duel' : 'desk' });
@@ -90,9 +91,11 @@ export class Duel {
   newRun() {
     const b = this.song.beats, beatLen = (t) => { const i = Math.max(0, Math.min(b.length - 2, Math.floor(beatAt(b, t)))); return b[i + 1] - b[i]; };
     for (const p of this.players) {
-      const notes = this.song.charts[this.diffs[p.i]]; p.hw.reset(); p.mutedUntil = -Infinity; p.whammy = 0;
-      p.engine = new Engine({ notes, diff: this.diffs[p.i], mode: 'tap', noFail: true, autoStar: settings.autoStar, beatLen, on: (k, d) => this.onEvent(p, k, d) });
+      const adapt = this.diffs[p.i] === 'adaptive', level = adapt ? startLevel(this.song, 'easy') : this.diffs[p.i], notes = this.song.charts[level]; p.hw.reset(); p.mutedUntil = -Infinity; p.whammy = 0;
+      p.engine = new Engine({ notes, diff: level, mode: 'tap', noFail: true, autoStar: settings.autoStar, beatLen, on: (k, d) => this.onEvent(p, k, d) });
       p.bot = this.bots?.[p.i] ? new Bot(p.engine.notes, 'tap') : p.computer ? new Bot(rivalNotes(notes, this.diffs[p.i]), 'tap') : null;
+      const show = (d) => (p.E.level.textContent = adapt ? `${DIFF_NAMES[d]}, adaptive` : DIFF_NAMES[d]); show(level);
+      p.adapt = !adapt ? null : new Adaptive(p.engine, { song: this.song, level, ahead: () => spanOf(settings.noteSpeed) * 1.05 + 0.1, chart: (d) => ({ notes: this.song.charts[d] }), on: (k, d) => { if (k === 'plan') p.hw.onGrade(DIFF_NAMES[d.level].toUpperCase(), '#8fe9ff', d.up ? 'stepping up' : 'easing back'); else show(d.level); } });
     }
     this.resumeAt = -Infinity; this.muted = false; this.level = 0; this.stage.setLevel(0); this.tr.start(-COUNT_IN); this.state = 'playing'; this.hideOverlay();
   }
@@ -126,7 +129,7 @@ export class Duel {
       if (this.resumeAt > -Infinity && t >= this.resumeAt) { for (const p of this.players) if (!p.bot) for (let l = 0; l < 5; l++) { const on = (p.held >> l) & 1; if (on !== ((p.engine.held >> l) & 1)) p.engine.fret(l, !!on, this.resumeAt); } this.resumeAt = -Infinity; }
       if (this.resumeAt === -Infinity) for (const p of this.players) {
         const e = p.engine; if (p.bot) { p.bot.advance(t, (x) => e.fret(x.lane, x.type === 'down', x.t)); if (e.sp >= 0.5 && e.nextNote) e.activateStar(t); }
-        e.whammy = p.whammy; e.update(t);
+        e.whammy = p.whammy; e.update(t); if (p.adapt?.update(t) && p.bot) { p.bot = new Bot(e.notes, 'tap'); p.bot.seek(t); }
       }
       // the lead guitar belongs to both: it only drops out when you have both lost it
       const off = this.players.every((p) => p.mutedUntil > t); if (off !== this.muted) { this.muted = off; this.tr.setMute(off); }

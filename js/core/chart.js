@@ -2,8 +2,8 @@
 // The same function feeds the built-in songs, your own audio and YouTube recordings.
 
 export const DIFFS = ['easy', 'medium', 'hard', 'expert'];
-export const DIFF_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' };
-export const LANES = { easy: 3, medium: 4, hard: 5, expert: 5 };
+export const DIFF_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', adaptive: 'Adaptive' };
+export const LANES = { easy: 3, medium: 4, hard: 5, expert: 5, adaptive: 5 }; // adaptive keeps five lanes so the board never changes shape
 
 // gap: smallest time between notes. tremolo: same, for repeated same-pitch notes
 // (fast re-strumming is much harder than fast fingering). hopo: max gap for hammer-ons.

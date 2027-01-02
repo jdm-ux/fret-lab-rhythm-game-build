@@ -26,5 +26,5 @@ export class Bot {
   #add(t, type, lane) { this.ev.push({ t, type, lane }); }
   /** Emit every action due by song time t. */
   advance(t, send) { while (this.i < this.ev.length && this.ev[this.i].t <= t) send(this.ev[this.i++]); }
-  seek(t) { this.i = this.ev.findIndex((e) => e.t >= t); if (this.i < 0) this.i = this.ev.length; }
+  seek(t) { this.i = this.ev.findIndex((e) => e.t > t); if (this.i < 0) this.i = this.ev.length; }
 }
