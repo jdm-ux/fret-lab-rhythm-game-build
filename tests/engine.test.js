@@ -146,6 +146,11 @@ const { drumChart, DrumEngine, DrumBot } = await import('../js/core/drum.js');
 const beatLenOf = (song) => (t) => { const b = song.beats; let i = 0; while (i < b.length - 2 && b[i + 1] <= t) i++; return b[i + 1] - b[i]; };
 const drumRun = (song, diff, fps = 60, rate = 1) => { const e = new DrumEngine({ song, diff, rate, beatLen: beatLenOf(song) }), bot = new DrumBot(e, beatLenOf(song)); for (let t = -1; t < song.end; t += rate / fps) { bot.advance(t, (x) => e.drum(x.a.kind, x.a.hand, x.t)); e.update(t); } e.update(song.end + 1); return e; };
 const songs = (await import('../js/songs/arranger.js')).SETLIST.map((s) => getSong(s.id));
+test('automatic star power: a clean streak starts it, a miss empties it, and it ends by itself', () => {
+  const notes = Array.from({ length: 200 }, (_, i) => ({ t: 1 + i * 0.25, d: 0, m: 1, h: 0, sp: -1 })), make = (diff, log = []) => [new Engine({ notes, diff, mode: 'tap', autoStar: true, noFail: true, on: (k) => log.push(k) }), log], hit = (e, i) => { e.fret(0, true, notes[i].t); e.fret(0, false, notes[i].t + 0.05); };
+  for (const [diff, n] of [['easy', 15], ['medium', 20], ['hard', 30], ['expert', 40]]) { const [e, log] = make(diff); for (let i = 0; i < n - 1; i++) hit(e, i); assert.ok(!e.spOn, diff); hit(e, n - 1); assert.ok(e.spOn && log.includes('spStart'), diff); const t = notes[n - 1].t; e.update(t + 1.2); assert.ok(e.counts.miss > 0 && e.spOn, 'a miss does not end it'); e.update(t + 7.9); assert.ok(e.spOn); e.update(t + 8.1); assert.ok(!e.spOn); }
+  for (const [diff, left] of [['hard', 0], ['easy', 10 / 15 / 2]]) { const [e] = make(diff); for (let i = 0; i < 10; i++) hit(e, i); e.update(notes[10].t + 0.2); assert.equal(e.counts.miss, 1); assert.ok(Math.abs(e.sp - left) < 1e-9, `${diff} ${e.sp}`); assert.ok(!e.activateStar(notes[10].t + 0.2)); }
+});
 console.log('Drum mode');
 test('every song and level: both kinds of hit, playable, bot 100% with every big hit and roll', () => {
   const rows = []; for (const s of songs) for (const d of DIFFS) {

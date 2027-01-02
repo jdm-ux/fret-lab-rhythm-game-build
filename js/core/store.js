@@ -16,7 +16,7 @@ export const DEFAULT_KEYS = {
   p2fret0: ['KeyH'], p2fret1: ['KeyJ'], p2fret2: ['KeyK'], p2fret3: ['KeyL'], p2fret4: ['Semicolon'], p2star: ['KeyO'],
 };
 const DEFAULTS = {
-  input: 'strum', noteSpeed: 5, noFail: false, volume: 0.8, crowd: true, missSound: true, drumSound: true,
+  input: 'strum', noteSpeed: 5, noFail: false, volume: 0.8, crowd: true, missSound: true, drumSound: true, autoStar: true,
   audioOffset: 0, videoOffset: 0, useReported: true, symbols: false, lefty: false,
   reduced: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   noteStyle: 'blocks', stylePicked: false,

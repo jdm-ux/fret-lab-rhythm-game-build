@@ -14,6 +14,8 @@ const METER = { // rock meter change per [hit, miss]
   easy: [0.02, -0.012], medium: [0.014, -0.022], hard: [0.011, -0.027], expert: [0.009, -0.03],
 };
 const BASE = 50, SUSTAIN_PER_BEAT = 25, SP_FULL_SECONDS = 16, SP_PER_PHRASE = 0.25;
+const AUTO_SECONDS = 8; // automatic star power: how long it lasts, and the clean streak that sets it off
+const AUTO_STREAK = { easy: 15, medium: 20, hard: 30, expert: 40 };
 const STRUM_LENIENCY = 0.075; // strum may come this long before the fret lands
 const STAR_CUTS = [0.1, 0.25, 0.42, 0.6, 0.78];
 
@@ -26,7 +28,7 @@ export class Engine {
    * @param o.from first song time that counts (section practice)
    * @param o.to   last song time that counts
    */
-  constructor({ notes, diff, mode = 'strum', noFail = false, beatLen = () => 0.5, rate = 1, from = -Infinity, to = Infinity, on = () => {} }) {
+  constructor({ notes, diff, mode = 'strum', noFail = false, beatLen = () => 0.5, rate = 1, from = -Infinity, to = Infinity, autoStar = false, on = () => {} }) {
     this.notes = notes.filter((n) => n.t >= from - 1e-3 && n.t < to - 1e-3).map((n) => ({ ...n, state: 0, got: 0, dt: 0, held: 0 }));
     this.diff = diff; this.mode = mode; this.beatLen = beatLen; this.on = on;
     this.canFail = !noFail && diff !== 'easy';
@@ -40,6 +42,7 @@ export class Engine {
     this.score = 0; this.streak = 0; this.maxStreak = 0;
     this.counts = { perfect: 0, great: 0, good: 0, miss: 0 };
     this.rock = 0.6; this.sp = 0; this.spOn = false; this.whammy = 0;
+    this.autoStar = autoStar ? Math.max(8, Math.min(AUTO_STREAK[diff], Math.round(this.notes.length * 0.3))) : 0;
     this.failed = false; this.deltas = [];
     this.phrase = new Map();
     for (const n of this.notes) if (n.sp >= 0) this.phrase.set(n.sp, { left: (this.phrase.get(n.sp)?.left || 0) + 1, ok: true });
@@ -67,7 +70,7 @@ export class Engine {
     if (!(t > this.t)) return;
     const prev = this.t; this.t = t;
     if (this.spOn && prev > -1e8) {
-      this.sp -= (t - prev) / this.rate / SP_FULL_SECONDS;
+      this.sp -= (t - prev) / this.rate / (this.autoStar ? AUTO_SECONDS : SP_FULL_SECONDS);
       if (this.sp <= 0) { this.sp = 0; this.spOn = false; this.on('spEnd', {}); }
     }
     for (const s of [...this.sustains]) {
@@ -75,7 +78,7 @@ export class Engine {
       if (to > s.last) {
         const beats = (to - s.last) / this.beatLen(s.n.t);
         this.score += beats * SUSTAIN_PER_BEAT * popcount(s.n.m) * this.totalMult;
-        if (this.whammy > 0.15 && s.n.sp >= 0) this.#gainSp(beats * 0.02);
+        if (this.whammy > 0.15 && s.n.sp >= 0 && !this.autoStar) this.#gainSp(beats * 0.02);
         s.last = to; s.n.held = to;
       }
       if (t >= s.end) { this.#endSustain(s); this.on('sustainEnd', { note: s.n }); }
@@ -135,7 +138,7 @@ export class Engine {
 
   activateStar(t) {
     this.update(t);
-    if (this.spOn || this.sp < 0.5 - 1e-6) return false;
+    if (this.autoStar || this.spOn || this.sp < 0.5 - 1e-6) return false;
     this.spOn = true; this.on('spStart', {});
     return true;
   }
@@ -189,6 +192,10 @@ export class Engine {
     if (this.mode === 'strum') for (const s of [...this.sustains]) this.#endSustain(s);
     if (n.d > 0) { const s = { n, last: n.t, end: n.t + n.d }; this.sustains.push(s); n.held = n.t; n.holding = true; }
     this.#phraseNote(n, true);
+    if (this.autoStar && !this.spOn) { // star notes fill it twice as fast; a full gauge starts by itself
+      this.sp += (n.sp >= 0 ? 2 : 1) / this.autoStar;
+      if (this.sp >= 1 - 1e-6) { this.sp = 1; this.spOn = true; this.on('spStart', {}); }
+    }
     while (this.notes[this.i0]?.state) this.i0++;
     this.on('hit', { note: n, grade, dt: dt / this.rate, hopo: viaHopo });
     // tap mode: a quick tap that already ended should not keep its sustain
@@ -208,6 +215,7 @@ export class Engine {
 
   #break(dRock) {
     const lost = this.streak; this.streak = 0;
+    if (this.autoStar && !this.spOn) this.sp = this.forgiving ? this.sp / 2 : 0; // once it is on, a miss doesn't end it
     this.rock = Math.max(0, this.rock + dRock);
     if (lost >= 10) this.on('comboBreak', { lost });
     if (this.rock <= 0 && this.canFail && !this.failed) { this.failed = true; this.on('fail', {}); }
@@ -217,7 +225,7 @@ export class Engine {
     const p = this.phrase.get(n.sp);
     if (!p) return;
     p.left--; p.ok &&= ok;
-    if (p.left === 0 && p.ok) { this.#gainSp(SP_PER_PHRASE); this.on('phrase', {}); }
+    if (p.left === 0 && p.ok) { if (!this.autoStar) this.#gainSp(SP_PER_PHRASE); this.on('phrase', {}); }
   }
   #gainSp(x) { const was = this.sp; this.sp = Math.min(1, this.sp + x); if (was < 0.5 && this.sp >= 0.5) this.on('spReady', {}); }
   #endSustain(s) { s.n.holding = false; this.sustains.splice(this.sustains.indexOf(s), 1); }

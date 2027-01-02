@@ -28,7 +28,7 @@ export function duelSetup(app, el, { song, launch, back }) {
   const info = () => {
     const k = settings.keys, caps = (p) => [...Array(LANES[last.diff[p]])].map((_, l) => h('kbd', {}, keyName(k[`p${p + 1}fret${l}`][0])));
     how.replaceChildren(...(TOUCH ? [h('p', {}, last.rival === 'computer' ? 'Tap your pads as notes reach the line.' : 'Each of you taps the pads on your own half.')]
-      : [0, 1].filter((p) => !p || last.rival === 'human').map((p) => h('p', {}, h('b', {}, `${seatOf[p]}: `), caps(p), ' star power ', h('kbd', {}, keyName(k[`p${p + 1}star`][0]))))));
+      : [0, 1].filter((p) => !p || last.rival === 'human').map((p) => h('p', {}, h('b', {}, `${seatOf[p]}: `), caps(p), !settings.autoStar && [' star power ', h('kbd', {}, keyName(k[`p${p + 1}star`][0]))]))));
     seats.hidden = !TOUCH || last.rival !== 'human'; second.firstChild.textContent = last.rival === 'human' ? 'Player 2' : 'Computer';
   };
   const pickDiff = (p) => h('div.f', {}, h('span', {}, seatOf[p]), segmented(DIFFS.filter(has).map((d) => [d, DIFF_NAMES[d]]), last.diff[p], (v) => { last.diff[p] = v; info(); }, `${seatOf[p]} difficulty`)), second = pickDiff(1);
@@ -66,7 +66,7 @@ export class Duel {
     const el = h('section.half', { class: `p${i + 1}${facing ? ' flip' : ''}`, 'aria-label': computer ? 'Computer' : `Player ${i + 1}` }, cv,
       h('div.tag', {}, h('b', {}, computer ? 'Computer' : `Player ${i + 1}`), h('span', {}, DIFF_NAMES[this.diffs[i]])),
       h('div.tally', {}, k('score', h('output', {}, '0')), h('div', {}, k('mult', h('b', {}, '1×')), k('streak', h('span', {}, '0')))),
-      !computer && k('star', h('button.starbtn', { 'aria-label': `Player ${i + 1} star power`, onpointerdown: (e) => { e.preventDefault(); e.stopPropagation(); star(); } }, h('i'))));
+      !computer && k('star', settings.autoStar ? h('div.starbtn.gauge', { role: 'img', 'aria-label': 'Star power gauge' }, h('i')) : h('button.starbtn', { 'aria-label': `Player ${i + 1} star power`, onpointerdown: (e) => { e.preventDefault(); e.stopPropagation(); star(); } }, h('i'))));
     hw.setLanes(LANES[this.diffs[i]]); hw.configure({ reduced: settings.reduced, symbols: settings.symbols, lefty: settings.lefty, style: settings.noteStyle, layout: TOUCH && !computer ? 'duel' : 'desk' });
     const p = { i, el, cv, hw, E, computer, held: 0, get flipped() { return facing && innerHeight > innerWidth; },  mutedUntil: -Infinity, whammy: 0, shown: {} };
     if (!computer) this.#fingers(p); return p;
@@ -89,7 +89,7 @@ export class Duel {
     const b = this.song.beats, beatLen = (t) => { const i = Math.max(0, Math.min(b.length - 2, Math.floor(beatAt(b, t)))); return b[i + 1] - b[i]; };
     for (const p of this.players) {
       const notes = this.song.charts[this.diffs[p.i]]; p.hw.reset(); p.mutedUntil = -Infinity; p.whammy = 0;
-      p.engine = new Engine({ notes, diff: this.diffs[p.i], mode: 'tap', noFail: true, beatLen, on: (k, d) => this.onEvent(p, k, d) });
+      p.engine = new Engine({ notes, diff: this.diffs[p.i], mode: 'tap', noFail: true, autoStar: settings.autoStar, beatLen, on: (k, d) => this.onEvent(p, k, d) });
       p.bot = this.bots?.[p.i] ? new Bot(p.engine.notes, 'tap') : p.computer ? new Bot(rivalNotes(notes, this.diffs[p.i]), 'tap') : null;
     }
     this.resumeAt = -Infinity; this.muted = false; this.level = 0; this.stage.setLevel(0); this.tr.start(-COUNT_IN); this.state = 'playing'; this.hideOverlay();
@@ -143,7 +143,7 @@ export class Duel {
       p.hw.draw({ t: vt, notes: e.notes, span: spanOf(settings.noteSpeed), held: this.resumeAt === -Infinity ? e.held : p.held, beats: s.beats, bpb: s.bpb, spOn: e.spOn, whammy: p.whammy, dt, tap: true });
       set('score', Math.round(e.score), (v) => (E.score.textContent = v.toLocaleString('en-US'))); set('streak', e.streak, (v) => (E.streak.textContent = `${v} streak`));
       set('mult', `${e.totalMult}${e.spOn}`, () => { E.mult.textContent = `${e.totalMult}×`; E.mult.dataset.m = Math.min(4, e.mult); E.mult.classList.toggle('sp', e.spOn); });
-      if (E.star) set('sp', `${Math.round(e.sp * 100)}${e.spOn}`, () => { E.star.style.setProperty('--v', `${e.sp * 100}%`); E.star.classList.toggle('ready', e.sp >= 0.5 || e.spOn); });
+      if (E.star) set('sp', `${Math.round(e.sp * 100)}${e.spOn}`, () => { E.star.style.setProperty('--v', `${e.sp * 100}%`); E.star.classList.toggle('ready', e.spOn || (e.sp >= 0.5 && !e.autoStar)); });
     }
     const [a, b] = this.players.map((p) => shareOf(p.engine)), pull = a + b ? (a - b) / (a + b) : 0, v = Math.round(Math.max(-1, Math.min(1, pull * 2)) * 50); if (v !== this.pull) { this.pull = v; this.lead.style.setProperty('--pull', String(v)); }
   }

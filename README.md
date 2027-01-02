@@ -27,11 +27,13 @@ Opening `index.html` directly will not work: browsers block JavaScript modules a
 | Two players, left | A S D F G | not needed | W | |
 | Two players, right | H J K L ; | not needed | O | |
 
+**Star power starts by itself.** A clean streak fills the star (15 notes on Easy, 20 on Medium, 30 on Hard, 40 on Expert; glowing star notes count twice), then everything scores double for 8 seconds. A miss empties the gauge, or halves it on Easy. To trigger it yourself with the keys above, turn off **Settings > Automatic star power**.
+
 Esc pauses. Notes with a white centre are hammer-ons: after a hit, press the fret without strumming.
 
 ## Phones and note designs
 
-On a touch screen the lanes become pads: tap as a note lands, hold for long notes, slide that finger up or down to bend, and tap the star for star power. The **Notes** tab has four note designs: Blocks, Knobs, Shapes and Neon.
+On a touch screen the lanes become pads: tap as a note lands, hold for long notes, slide that finger up or down to bend, and watch the star fill up. The **Notes** tab has four note designs: Blocks, Knobs, Shapes and Neon.
 
 ## Drum mode
 

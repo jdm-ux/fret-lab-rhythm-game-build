@@ -24,6 +24,7 @@ function play(app, el) {
     slider('Note speed', { min: 1, max: 10, step: 0.5, value: settings.noteSpeed, on: S('noteSpeed') }),
     slider('Volume', { min: 0, max: 100, step: 5, value: settings.volume * 100, fmt: (v) => v + '%', on: (v) => { setSetting('volume', v / 100); audio.setVolume(v / 100); } }),
     toggle('No-fail', settings.noFail, S('noFail'), 'The show goes on even if the rock meter empties. Easy never fails either way.'),
+    toggle('Automatic star power', settings.autoStar, S('autoStar'), 'A clean streak fills the star and it goes off by itself. Turn this off to save it up and trigger it yourself.'),
     toggle('Crowd sounds', settings.crowd, S('crowd')),
     toggle('Drum hit sounds', settings.drumSound, S('drumSound'), 'Turn this off if Bluetooth headphones make your drum sound late.'),
     toggle('Clank on a wrong strum', settings.missSound, S('missSound')),

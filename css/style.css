@@ -146,6 +146,7 @@ progress{width:100%;height:12px;accent-color:var(--gold)}.err{background:#4b1a12
 .pausebtn{right:10px;top:12px;width:46px;height:46px;border-radius:10px;border:1px solid #6c6050;background:rgba(18,16,14,.85);display:flex;justify-content:center;align-items:center;gap:6px}.pausebtn i{width:6px;height:19px;border-radius:2px;background:var(--cream)}
 .starbtn{right:14px;width:68px;height:68px;border-radius:50%;border:3px solid #5a6b72;background:linear-gradient(to top,#35b6dc var(--v,0%),rgba(8,12,15,.88) var(--v,0%));display:grid;place-items:center}
 .starbtn i{width:34px;height:34px;background:#8aa0a8;clip-path:polygon(50% 0,62% 35%,98% 35%,69% 57%,79% 91%,50% 70%,21% 91%,31% 57%,2% 35%,38% 35%)}.starbtn.ready{border-color:#fff;box-shadow:0 0 26px var(--star)}.starbtn.ready i{background:#fff}
+.starbtn.gauge{position:absolute;pointer-events:none}
 .touch .tube,.touch .sphint{display:none}.touch .now b{font-size:18px}.touch .now span{font-size:14px}.touch #hud .top{padding:14px 66px 0 14px}.touch .section{font-size:16px;text-align:right}
 .touch .plate{min-width:112px;padding:7px 11px}.touch .plate output{font-size:25px}.touch .plate label{display:none}.touch .plate .stars i{width:13px;height:13px}
 .touch .combo b{font-size:40px;min-width:48px}.touch .combo{gap:6px}.touch .combo span{font-size:15px}.touch .dots{display:none}.touch .meter{zoom:.55}.touch .venue{font-size:46px;top:30%}

@@ -51,7 +51,7 @@ export class Game {
 
   newRun() {
     const E = this.drums ? DrumEngine : Engine;
-    this.engine = new E({ song: this.song, notes: this.song.charts[this.diff], diff: this.diff, mode: this.mode, noFail: settings.noFail || !!this.practice || this.auto, beatLen: this.beatLen, rate: this.rate, from: this.from, to: this.to, on: (k, d) => this.onEvent(k, d) });
+    this.engine = new E({ song: this.song, notes: this.song.charts[this.diff], diff: this.diff, mode: this.mode, noFail: settings.noFail || !!this.practice || this.auto, beatLen: this.beatLen, autoStar: settings.autoStar, rate: this.rate, from: this.from, to: this.to, on: (k, d) => this.onEvent(k, d) });
     this.bot = !this.auto ? null : this.drums ? new DrumBot(this.engine, this.beatLen) : new Bot(this.engine.notes, this.mode);
     this.resumeAt = -Infinity; this.muteUntil = -Infinity; this.level = 0; this.dropAt = 0; this.stage.setLevel(0);
     const n = this.engine.total; this.need = [Math.min(30, Math.max(8, Math.round(n * 0.12))), Math.min(80, Math.max(20, Math.round(n * 0.3)))];
@@ -208,10 +208,10 @@ export class Game {
     $('#hud').replaceChildren(
       h('div.top', {}, h('div.prog', {}, k('prog', h('i'))), h('div.now', {}, h('b', {}, s.title), h('span', {}, [s.by, DIFF_NAMES[this.diff], this.drums && 'Drums', this.auto && 'Autoplay', this.rate !== 1 && `${Math.round(this.rate * 100)}% speed`].filter(Boolean).join(' · ')), s.credit && h('span.credit', {}, s.credit)), k('section', h('div.section')), k('loop', h('div.loop'))),
       h('div.left', {}, h('div.plate', {}, h('label', {}, 'Score'), k('score', h('output', {}, '0')), k('stars', starRow(0))), h('div.combo', {}, k('mult', h('b', {}, '1×')), h('div', {}, k('dots', h('div.dots', {}, Array.from({ length: 10 }, () => h('i')))), k('streak', h('span', {}, '0 streak'))))),
-      h('div.right', {}, h('div.meter', { role: 'img', 'aria-label': 'Rock meter' }, h('div.scale'), k('needle', h('div.needle')), h('span', {}, 'ROCK')), k('sp', h('div.tube', {}, k('spFill', h('i')), h('em')) ), k('spHint', h('div.sphint', {}, `${keyName(starKey)} or tilt: star power`))),
+      h('div.right', {}, h('div.meter', { role: 'img', 'aria-label': 'Rock meter' }, h('div.scale'), k('needle', h('div.needle')), h('span', {}, 'ROCK')), k('sp', h('div.tube', {}, k('spFill', h('i')), !settings.autoStar && h('em')) ), k('spHint', h('div.sphint', {}, settings.autoStar ? 'Star power!' : `${keyName(starKey)} or tilt: star power`))),
       ...(TOUCH ? [
       h('button.pausebtn', { 'aria-label': 'Pause', onclick: () => this.pause() }, h('i'), h('i')),
-      k('starBtn', h('button.starbtn', { 'aria-label': 'Star power', onpointerdown: (e) => { e.preventDefault(); this.onInput({ type: 'star', time: performance.now() }); } }, h('i'))),
+      k('starBtn', settings.autoStar ? h('div.starbtn.gauge', { role: 'img', 'aria-label': 'Star power gauge' }, h('i')) : h('button.starbtn', { 'aria-label': 'Star power', onpointerdown: (e) => { e.preventDefault(); this.onInput({ type: 'star', time: performance.now() }); } }, h('i'))),
       ] : []),
       k('venue', h('div.venue')), k('wait', h('div.wait', { hidden: true })),
     );
@@ -226,7 +226,8 @@ export class Game {
     this.#set('streak', e.streak, (v) => { E.streak.textContent = `${v} streak`; const k = v >= 30 ? 10 : v % 10; [...E.dots.children].forEach((c, i) => c.classList.toggle('on', i < k)); });
     this.#set('rock', Math.round(e.rock * 100), (v) => { E.needle.style.transform = `rotate(${-48 + v * 0.96}deg)`; E.needle.parentElement.classList.toggle('low', v < 22); });
     this.#set('sp', Math.round(e.sp * 200), (v) => { E.spFill.style.height = `${v / 2}%`; E.starBtn?.style.setProperty('--v', `${v / 2}%`); });
-    this.#set('spc', `${e.spOn}${e.sp >= 0.5 || e.spOn}`, () => { E.sp.classList.toggle('on', e.spOn); E.sp.classList.toggle('ready', e.sp >= 0.5 && !e.spOn); E.spHint.classList.toggle('on', e.sp >= 0.5 && !e.spOn); E.starBtn?.classList.toggle('ready', e.sp >= 0.5 || e.spOn); });
+    const ready = e.sp >= 0.5 && !e.spOn && !e.autoStar;
+    this.#set('spc', `${e.spOn}${ready}`, () => { E.sp.classList.toggle('on', e.spOn); E.sp.classList.toggle('ready', ready); E.spHint.classList.toggle('on', e.autoStar ? e.spOn : ready); E.starBtn?.classList.toggle('ready', ready || e.spOn); });
     this.#set('prog', Math.round((Math.max(0, t) / this.song.duration) * 500), (v) => (E.prog.style.transform = `scaleX(${Math.min(1, v / 500)})`));
     const s = this.song.sections.find((x) => t >= x.t0 && t < x.t1); this.#set('sec', s?.name ?? (t < 0 ? 'Get ready' : ''), (v) => (E.section.textContent = v));
   }

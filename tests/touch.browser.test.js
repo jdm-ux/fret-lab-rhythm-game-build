@@ -14,6 +14,7 @@ if (which === 'embedded') {
   assert.equal(await f.locator('.look').count(), 4); await f.locator('.look[data-id=shapes]').tap(); assert.equal(await f.evaluate(() => FretLab.settings.noteStyle), 'shapes'); ok('opens on the note designs; choosing one sticks');
   await f.locator('nav >> text=YouTube').tap(); assert.match(await f.innerText('.panel'), /own copy of Fret Lab/); ok('YouTube explains itself instead of failing'); await f.locator('nav >> text=Setlist').tap();
 }
+const auto = which === 'portrait'; await f.evaluate((auto) => { FretLab.settings.autoStar = auto; setInterval(() => { const g = FretLab.app.game; if ((g?.engine || g?.players?.[0].engine)?.spOn) window.sawStar = true; }, 50); }, auto);
 // Setlist stays usable by thumb
 assert.ok(await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await f.locator('.setlist button >> nth=0').tap(); await f.locator('.seg button[data-v=medium]').tap(); await f.locator('.go').tap(); await f.waitForFunction(() => FretLab.app.game?.state === 'playing');
 assert.equal(await f.evaluate(() => FretLab.app.game.mode), 'tap');
@@ -29,6 +30,7 @@ for (const [t, fn, l] of ev) { now = await time(); at = performance.now(); const
   if (!bent && fn === down && fingers.size === 1 && info.notes.find((n) => n.t === t).d > 0.4) { fingers.get(l[0]).y -= 50; await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts() }); bent = await f.evaluate(() => FretLab.app.game.whammy); } }
 const r = await f.evaluate(() => ({ ...FretLab.app.game.engine.counts, streak: FretLab.app.game.engine.maxStreak }));
 assert.equal(r.miss, 0, JSON.stringify([r, await f.evaluate(() => FretLab.app.game.engine.notes.filter((n) => n.state === 2).map((n) => n.t))])); assert.ok(r.perfect + r.great + r.good >= 40, JSON.stringify(r)); assert.ok(bent > 0.3, `whammy ${bent}`); ok(`${which}: 40 notes tapped and held by touch, none missed (${r.perfect} perfect, ${r.great} great, ${r.good} good); sliding a held finger bends the note`);
-await f.evaluate(() => { FretLab.app.game.engine.sp = 1; }); await f.locator('.starbtn').tap(); assert.ok(await f.evaluate(() => FretLab.app.game.engine.spOn)); ok('star button works');
+if (auto) { assert.ok(await f.evaluate(() => window.sawStar && getComputedStyle(document.querySelector('.starbtn')).pointerEvents === 'none')); ok('star power started by itself from the streak, and the gauge never blocks a tap'); }
+else { await f.evaluate(() => { FretLab.app.game.engine.sp = 1; }); await f.locator('.starbtn').tap(); assert.ok(await f.evaluate(() => FretLab.app.game.engine.spOn)); ok('with automatic star power off, the star button works'); }
 await f.locator('.pausebtn').tap(); assert.equal(await f.evaluate(() => FretLab.app.game.state), 'paused'); const fit = await f.evaluate(() => { const c = document.querySelector('.card').getBoundingClientRect(); return c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth; }); assert.ok(fit); await f.locator('text=Quit').tap(); await f.waitForSelector('.setlist'); ok('pause menu fits the screen');
 assert.deepEqual(errors, []); await o.close();
